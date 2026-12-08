@@ -28,6 +28,36 @@ async function checkTouchTarget(link) {
     `Expected a 44px tap target for ${await link.innerText()}`)
 }
 
+async function checkCurrentDeals(compact) {
+  const deals = page.getByRole('region', { name: 'Current WYN deals' })
+  const offerings = [
+    {
+      name: 'Nail supply distributor',
+      url: 'https://sales.wyngroup.com/eli-nail-supply-distributor-minnesota-acquisition',
+      terms: [/\$800(?:,000|k)/i, /inventory/i, /Eli Renn/i],
+    },
+    {
+      name: 'Gyu-Kaku Japanese BBQ',
+      url: 'https://sales.wyngroup.com/eli-gyu-kaku-minnesota-acquisition',
+      terms: [/\$350,000 for the business/i, /\$2,250,000 for the real estate/i, /seller approval/i, /combined pricing/i, /Eli Renn/i],
+    },
+    {
+      name: '2524 Nicollet Avenue',
+      url: 'https://sales.wyngroup.com/2524-nicollet-avenue',
+      terms: [/\$(?:1,550,000|1\.55\s*(?:m|million))/i, /Jay Mawas/i],
+    },
+  ]
+  for (const { name, url, terms } of offerings) {
+    const heading = page.getByRole('heading', { name, exact: true })
+    const article = deals.getByRole('article').filter({ has: heading })
+    const copy = await article.innerText()
+    for (const term of terms) assert.match(copy, term)
+    const link = article.getByRole('link')
+    assert.equal(await link.getAttribute('href'), url)
+    if (compact) await checkTouchTarget(link)
+  }
+}
+
 async function checkPrimaryNavigation(width) {
   const nav = page.getByRole('navigation', { name: 'Primary navigation' })
   const toggle = nav.getByRole('button', { name: 'Menu', exact: true })
@@ -62,8 +92,9 @@ async function checkPrimaryNavigation(width) {
   await page.waitForURL(`${base}/opportunities`)
   await page.getByRole('heading', { level: 1, name: 'Deals & client searches' }).waitFor()
   await checkWidth()
+  await checkCurrentDeals(compact)
   for (const [label, prefix] of [
-    ['Available properties', 'Ask about availability'],
+    ['Current WYN deals', 'Ask about availability'],
     ['What I’m looking for', 'Send a matching property'],
   ]) {
     const region = page.getByRole('region', { name: label })
