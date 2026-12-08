@@ -49,4 +49,22 @@ type ClientSearch = PublicBrief & {
   timing?: string;
 };
 
-export const clientSearches: ClientSearch[] = [];
+export const clientSearches: ClientSearch[] = [
+  {
+    kind: "buyer",
+    title: "Second-generation childcare building",
+    area: "Minneapolis, Brooklyn Center, Brooklyn Park, or Crystal, MN",
+    description: "I’m helping a pre-approved daycare operator buy a building with an existing childcare buildout, preferably with classrooms, child-sized restrooms, and outdoor play space. We welcome listed properties, former daycare centers, and off-market opportunities. The specific address must be confirmed as geographically eligible for Minnesota PROMISE Act funding. A location in one of the target cities alone does not establish eligibility.",
+    size: "7,000–8,000 SF",
+    budget: "Around $1 million",
+    timing: "Ready to move forward when the right building is found",
+  },
+  {
+    kind: "tenant",
+    title: "Second-generation restaurant space",
+    area: "West Twin Cities metro, MN",
+    description: "Seeking an existing restaurant space with a commercial kitchen, hood, and grease interceptor. Preferred areas include Wayzata, Minnetonka, Plymouth, Hopkins, Excelsior, Eden Prairie, St. Louis Park, Orono, and Long Lake.",
+    size: "4,000–5,000 SF on one floor",
+    timing: "Flexible",
+  },
+];

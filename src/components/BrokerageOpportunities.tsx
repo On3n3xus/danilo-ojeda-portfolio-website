@@ -11,7 +11,7 @@ const searchGroups = [
     invitation: "Have a property for sale? Send the address, asking price, and size so I can check it against my buyers’ criteria.",
     action: "Send a property for sale",
     subject: "Property for a buyer",
-    prompts: ["Property address or listing link:", "Asking price:", "Building or lot size:", "When it’s available:"],
+    prompts: ["Property address or listing link:", "Asking price:", "Building or lot square footage:", "Current occupancy:", "When it’s available:"],
   },
   {
     kind: "tenant",
