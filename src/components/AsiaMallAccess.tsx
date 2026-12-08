@@ -29,7 +29,8 @@ export default function AsiaMallAccess({ image, alt }: { image: string; alt: str
     <details className="access-study" id="asia-mall-access">
       <summary aria-labelledby="access-toggle-label">
         <span className="study-image access-frame">
-          <img src={image} alt={alt} width="1000" height="625" />
+          <img className="access-cover" src={image} alt={alt} width="512" height="302" />
+          <img className="access-map" src="/images/asia-mall-study.webp" alt="2023 overhead view of Asia Mall, its entrance, parking rows and Technology Drive driveway" width="1000" height="625" loading="lazy" />
           <span className="access-toggle" id="access-toggle-label">
             <span className="access-toggle-icon" aria-hidden="true" />
             <span className="access-show">Show site access</span>

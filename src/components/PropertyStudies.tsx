@@ -7,8 +7,9 @@ const studies = [
     title: "Burnsville Center",
     audience: "Owners & investors",
     city: "Burnsville, MN",
-    image: "/images/burnsville-study.webp",
-    imageAlt: "Two levels of shops around the main concourse at Burnsville Center",
+    image: "/images/burnsville-center-front-aerial.webp",
+    imageAlt: "Burnsville Center’s north entrance tower and the parking lot leading to Entrance 4, seen from above",
+    earthView: "https://earth.google.com/web/@44.74458,-93.28769,308a,340d,35y,180h,62t,0r",
     takeaway: "Start with the income the mall earns today. Future value depends on which parcels an owner controls and when work can begin.",
     context: <>
       WYN Group and its partners acquired the main mall and much of its parking in 2023. Several anchor properties had separate owners. The city’s plan covers a broader stretch of County Road 42 and envisions a mix of housing, retail, and public space.{" "}
@@ -29,8 +30,9 @@ const studies = [
     title: "Asia Mall",
     audience: "Tenants & operators",
     city: "Eden Prairie, MN",
-    image: "/images/asia-mall-study.webp",
-    imageAlt: "Aerial view of Asia Mall and its parking lot on Technology Drive",
+    image: "/images/asia-mall-front-aerial.webp",
+    imageAlt: "Asia Mall’s east entrance and the parking rows that lead to it, seen from above",
+    earthView: "https://earth.google.com/web/@44.86286,-93.43259,270a,215d,35y,270h,62t,0r",
     takeaway: "A grocery anchor brings shoppers inside. For a restaurant, the more useful count is how many pass its counter at mealtimes.",
     context: <>
       Investors converted the former Gander Mountain on Technology Drive into a destination for Asian groceries and dining. Marshall Nguyen was the project’s lead leasing agent at the time of its opening.{" "}
@@ -51,9 +53,10 @@ const studies = [
     title: "Asia Village",
     audience: "Owners & operators",
     city: "Blaine, MN",
-    image: "/images/asia-village-study.webp",
-    imageAlt: "Aerial view of the former Northtown Mall anchor that now houses Asia Village",
-    imageCaption: "Northtown Mall before the conversion, 2023",
+    image: "/images/asia-village-front-aerial.webp",
+    imageAlt: "The Northtown Mall building that became Asia Village, with its front parking lot in the foreground",
+    imageCaption: "Before opening · April 2025",
+    earthView: "https://earth.google.com/web/@45.128090,-93.260068,277a,270d,35y,210h,62t,0r",
     takeaway: "How much of the grocery traffic reaches the dining room upstairs? I’d want to know before pricing a second-floor lease.",
     context: <>
       Asia Village is open in the former Becker Furniture Outlet at Northtown Mall in Blaine. Its directory places 8 Mart on the first floor and Spice &amp; Smoke BBQ &amp; Hot Pot on the second.{" "}
@@ -85,12 +88,16 @@ export default function PropertyStudies() {
               <AsiaMallAccess image={study.image} alt={study.imageAlt} />
             ) : (
               <figure className="study-image">
-                <img src={study.image} alt={study.imageAlt} width="1120" height="700" />
+                <img src={study.image} alt={study.imageAlt} />
                 {study.imageCaption && <figcaption>{study.imageCaption}</figcaption>}
               </figure>
             )}
           </div>
           <div className="study-body">
+            <a className="study-earth-link" href={study.earthView}>
+              View in Google Earth<span className="sr-only">, {study.title}</span>
+              <span className="arrow northeast" aria-hidden="true" />
+            </a>
             <p className="study-takeaway">{study.takeaway}</p>
             <details className="study-details">
               <summary><span className="study-read">Read property study</span><span className="study-close">Close property study</span><span className="sr-only"> for {study.title}</span></summary>

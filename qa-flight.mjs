@@ -184,7 +184,7 @@ async function checkContactOptions(width) {
 }
 
 async function checkImages() {
-  for (const img of await page.locator('img').all()) {
+  for (const img of await page.locator('img:visible').all()) {
     if (await img.getAttribute('loading') === 'lazy') await img.scrollIntoViewIfNeeded()
     await img.evaluate(element => element.decode())
   }
@@ -218,7 +218,7 @@ async function checkAsiaVillage() {
   const image = study.locator('.study-image img')
   await image.evaluate(element => element.decode())
   assert.match(await image.getAttribute('alt'), /Northtown/i)
-  assert.match(await study.locator('figcaption').innerText(), /2023/)
+  assert.match(await study.locator('figcaption').innerText(), /Before opening.*April 2025/)
   assert.equal(await study.getByRole('link', { name: 'Direct link to this study' }).getAttribute('href'), '#asia-village')
   await study.screenshot({ path: `${output}/asia-village-desktop.png` })
 }
@@ -434,11 +434,14 @@ async function checkSiteAccess(width) {
   const detail = article.locator('details#asia-mall-access')
   const summary = detail.locator(':scope > summary')
   const guide = article.locator('.access-guide')
-  const image = article.locator('.study-image img')
+  const cover = article.locator('.access-cover')
+  const image = article.locator('.access-map')
   const markers = article.locator('.access-marker')
   const editorial = article.locator('.study-details')
 
   assert.equal(await detail.getAttribute('open'), null)
+  assert.ok(await cover.isVisible())
+  assert.equal(await image.isVisible(), false)
   assert.match(await summary.innerText(), /show site access/i)
   assert.equal(await guide.isVisible(), false)
   assert.equal(await article.locator('.access-marker:visible').count(), 0)
@@ -446,6 +449,9 @@ async function checkSiteAccess(width) {
   await summary.focus()
   await page.keyboard.press('Enter')
   await guide.waitFor({ state: 'visible' })
+  assert.ok(await image.isVisible())
+  assert.equal(await cover.isVisible(), false)
+  assert.equal(await image.getAttribute('src'), '/images/asia-mall-study.webp')
   assert.match(await summary.innerText(), /hide site access/i)
   assert.equal(await editorial.getAttribute('open'), null)
   assert.equal(await markers.count(), 3)
@@ -477,6 +483,8 @@ async function checkSiteAccess(width) {
   await summary.focus()
   await page.keyboard.press('Space')
   await guide.waitFor({ state: 'hidden' })
+  assert.ok(await cover.isVisible())
+  assert.equal(await image.isVisible(), false)
   assert.match(await summary.innerText(), /show site access/i)
   assert.ok(await summary.evaluate(element => element === document.activeElement))
 }
@@ -537,7 +545,7 @@ try {
   await checkImages()
   await checkWidth()
   await page.goto(base)
-  await page.locator('.study-image img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
+  await page.locator('.study-image img:visible').evaluateAll(images => Promise.all(images.map(image => image.decode())))
   await page.evaluate(() => document.fonts.ready)
   await page.screenshot({ path: `${output}/desktop.png` })
   await page.getByRole('link', { name: 'Explore property studies' }).click()
@@ -591,6 +599,19 @@ try {
     await checkPrimaryNavigation(width)
     await checkContactOptions(width)
     await page.getByRole('link', { name: 'Explore property studies' }).click()
+    for (const [id, target] of [
+      ['burnsville-center', '44.74458,-93.28769'],
+      ['asia-mall', '44.86286,-93.43259'],
+      ['asia-village', '45.128090,-93.260068'],
+    ]) {
+      const card = page.locator('#' + id)
+      const link = card.getByRole('link', { name: /View in Google Earth/i })
+      const url = new URL(await link.getAttribute('href'))
+      assert.equal(url.origin, 'https://earth.google.com')
+      assert.ok(url.pathname.startsWith('/web/@' + target + ','))
+      assert.equal(await card.locator('.study-image img:visible').getAttribute('src'), '/images/' + id + '-front-aerial.webp')
+      await checkTouchTarget(link)
+    }
     await checkSiteAccess(width)
     await page.locator('#asia-mall .study-details > summary').click()
     await checkWidth()
