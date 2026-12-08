@@ -93,9 +93,10 @@ async function checkPrimaryNavigation(width) {
   await page.getByRole('heading', { level: 1, name: 'Deals & client searches' }).waitFor()
   await checkWidth()
   await checkCurrentDeals(compact)
-  for (const [label, prefix] of [
-    ['Current WYN deals', 'Ask about availability'],
-    ['What I’m looking for', 'Send a matching property'],
+  for (const [label, prefix, subject, prompt] of [
+    ['Current WYN deals', 'Ask about availability', /availability/i, /offering|property/i],
+    ['Buyer searches', 'Send a property for sale', /buyer/i, /price/i],
+    ['Tenant searches', 'Send a space for lease', /tenant/i, /rent/i],
   ]) {
     const region = page.getByRole('region', { name: label })
     const links = await region.getByRole('link', { name: new RegExp('^' + prefix) }).all()
@@ -104,6 +105,8 @@ async function checkPrimaryNavigation(width) {
       const url = new URL(await link.getAttribute('href'))
       assert.equal(url.protocol, 'mailto:')
       assert.equal(url.pathname, 'danilo@wyngroup.com')
+      assert.match(url.searchParams.get('subject') ?? '', subject)
+      assert.match(url.searchParams.get('body') ?? '', prompt)
       if (compact) await checkTouchTarget(link)
     }
   }

@@ -40,8 +40,17 @@
 .deal-card .deal-terms { margin-block: 14px 20px; color: var(--ink); }
 .deal-contact { width: 100%; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--rule); }
 .deal-contact p { font-size: 13px; }
-.client-searches { display: grid; grid-template-columns: 1fr 2fr; gap: 14px 32px; padding-top: 28px; margin-top: 32px; border-top: 1px solid var(--rule); }
+.client-searches { padding-top: 28px; margin-top: 32px; border-top: 1px solid var(--rule); }
 .client-searches p { max-width: 65ch; }
+.client-searches > p { margin-block: 12px 24px; }
+.search-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.search-groups > section { padding: clamp(18px, 2vw, 30px); background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; overflow-wrap: anywhere; }
+.search-groups h3 { margin-bottom: 10px; }
+.search-groups .text-link { margin-top: 10px; }
+.search-groups dl { margin: 0; }
+.search-groups dl > div { display: flex; gap: 12px; margin-top: 8px; font-size: 14px; }
+.search-groups dt { min-width: 4em; font-weight: 700; }
+.search-groups dd { margin: 0; color: var(--muted); }
 .client-searches ul { list-style: none; padding: 0; }
 .client-searches li + li { margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 14px; }
 .study-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 24px); }
@@ -184,7 +193,7 @@
   .section-intro > p { margin-top: 10px; max-width: 59ch; }
 }
 @media (max-width: 650px) {
-  .client-searches, .study-grid, .about-layout, .ai-feature, .ai-other-projects { grid-template-columns: 1fr; }
+  .search-groups, .study-grid, .about-layout, .ai-feature, .ai-other-projects { grid-template-columns: 1fr; }
   .study-grid { gap: 17px; }
   .study-image { aspect-ratio: 1.7; }
   .study-heading { padding-inline: 17px; }

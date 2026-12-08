@@ -42,4 +42,11 @@ export const currentDeals: Deal[] = [
   },
 ];
 
-export const clientSearches: PublicBrief[] = [];
+type ClientSearch = PublicBrief & {
+  kind: "buyer" | "tenant";
+  size?: string;
+  budget?: string;
+  timing?: string;
+};
+
+export const clientSearches: ClientSearch[] = [];

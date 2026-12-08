@@ -4,10 +4,70 @@ import { clientSearches, currentDeals } from "../data/brokerageOpportunities";
 const availabilityEmail = inquiryEmail("WYN Group deal availability", [
   "Offering or type of property I’m interested in:", "My question:", "My timing:",
 ]);
-const matchPrompts = [
-  "Property address or listing link:", "Available for sale or lease:", "Size and asking price or rent:", "When it’s available:",
-];
-const matchSubject = "Property for a buyer or tenant";
+const searchGroups = [
+  {
+    kind: "buyer",
+    title: "Buyer searches",
+    invitation: "Have a property for sale? Send the address, asking price, and size so I can check it against my buyers’ criteria.",
+    action: "Send a property for sale",
+    subject: "Property for a buyer",
+    prompts: ["Property address or listing link:", "Asking price:", "Building or lot size:", "When it’s available:"],
+  },
+  {
+    kind: "tenant",
+    title: "Tenant searches",
+    invitation: "Have space for lease? Send the floor plan, rent, and availability so I can see which uses the space could accommodate.",
+    action: "Send a space for lease",
+    subject: "Space for a tenant",
+    prompts: ["Space address or listing link:", "Available square footage:", "Asking rent and expenses:", "Available date:"],
+  },
+] as const;
+
+function ClientSearches() {
+  return (
+    <section className="client-searches" id="client-searches" aria-labelledby="client-searches-title">
+      <h2 id="client-searches-title">Buyer &amp; tenant searches</h2>
+      <p>I look at Twin Cities retail and industrial properties, neighborhood shopping centers, and redevelopment sites. I also welcome spaces suited to restaurants, daycare, or nonprofits.</p>
+      <div className="search-groups">
+        {searchGroups.map((group) => {
+          const searches = clientSearches.filter((search) => search.kind === group.kind);
+          return (
+            <section key={group.kind} id={`${group.kind}-searches`} aria-labelledby={`${group.kind}-searches-title`}>
+              <h3 id={`${group.kind}-searches-title`}>{group.title}</h3>
+              {searches.length === 0 ? (
+                <>
+                  <p>{group.invitation}</p>
+                  <a className="text-link" href={inquiryEmail(group.subject, group.prompts)}>
+                    {group.action} <span className="arrow northeast" aria-hidden="true" />
+                  </a>
+                </>
+              ) : (
+                <ul>
+                  {searches.map((search) => (
+                    <li key={search.title + search.area}>
+                      <h4>{search.title}</h4>
+                      <p className="opportunity-area">{search.area}</p>
+                      <p>{search.description}</p>
+                      <dl>
+                        {Object.entries({ Size: search.size, Budget: search.budget, Timing: search.timing })
+                          .filter(([, value]) => value)
+                          .map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                      </dl>
+                      <a className="text-link" href={inquiryEmail(`${group.subject}: ${search.title} (${search.area})`, group.prompts)}>
+                        {group.action}<span className="sr-only"> for {search.title} in {search.area}</span>
+                        <span className="arrow northeast" aria-hidden="true" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 export default function BrokerageOpportunities() {
   return (
@@ -46,31 +106,7 @@ export default function BrokerageOpportunities() {
             ))}
           </div>
         </section>
-        <section className="client-searches" id="client-searches" aria-labelledby="client-searches-title">
-          <h2 id="client-searches-title">What I’m looking for</h2>
-          {clientSearches.length === 0 ? (
-            <div>
-              <p>I look at Twin Cities retail and industrial properties, neighborhood shopping centers, and redevelopment sites. I also welcome spaces suited to restaurants, daycare, or nonprofits.</p>
-              <a className="text-link" href={inquiryEmail(matchSubject, matchPrompts)}>
-                Send a matching property <span className="arrow northeast" aria-hidden="true" />
-              </a>
-            </div>
-          ) : (
-            <ul>
-              {clientSearches.map((brief) => (
-                <li key={brief.title + brief.area}>
-                  <h3>{brief.title}</h3>
-                  <p className="opportunity-area">{brief.area}</p>
-                  <p>{brief.description}</p>
-                  <a className="text-link" href={inquiryEmail(`${matchSubject}: ${brief.title} (${brief.area})`, matchPrompts)}>
-                    Send a matching property<span className="sr-only"> for {brief.title} in {brief.area}</span>
-                    <span className="arrow northeast" aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <ClientSearches />
       </div>
     </>
   );
