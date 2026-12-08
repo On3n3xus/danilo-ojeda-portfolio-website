@@ -34,7 +34,7 @@ async function checkPrimaryNavigation(width) {
   const compact = width <= 800
   const contact = nav.getByRole('link', { name: compact ? 'Contact' : 'Discuss a property', exact: true })
   const sectionLinks = [
-    ['Property studies', '#work'], ['About', '#record'], ['AI work', '#ai-work'],
+    ['Property studies', '#work'], ['About', '#record'],
   ]
   assert.ok(await contact.isVisible())
   assert.equal(await toggle.isVisible(), compact)
@@ -49,11 +49,50 @@ async function checkPrimaryNavigation(width) {
     await page.keyboard.press('Enter')
     assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
     await page.keyboard.press('Tab')
-    assert.equal(await page.locator(':focus').textContent(), 'Property studies')
+    assert.equal(await page.locator(':focus').textContent(), 'Deals & searches')
     await page.keyboard.press('Escape')
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
     assert.ok(await toggle.evaluate(button => button === document.activeElement))
   }
+
+  if (compact) await toggle.click()
+  const deals = nav.getByRole('link', { name: 'Deals & searches' })
+  if (compact) await checkTouchTarget(deals)
+  await deals.click()
+  await page.waitForURL(`${base}/opportunities`)
+  await page.getByRole('heading', { level: 1, name: 'Deals & client searches' }).waitFor()
+  await checkWidth()
+  for (const [label, prefix] of [
+    ['Available properties', 'Ask about availability'],
+    ['What I’m looking for', 'Send a matching property'],
+  ]) {
+    const region = page.getByRole('region', { name: label })
+    const links = await region.getByRole('link', { name: new RegExp('^' + prefix) }).all()
+    assert.ok(links.length > 0, label + ' needs an inquiry link')
+    for (const link of links) {
+      const url = new URL(await link.getAttribute('href'))
+      assert.equal(url.protocol, 'mailto:')
+      assert.equal(url.pathname, 'danilo@wyngroup.com')
+      if (compact) await checkTouchTarget(link)
+    }
+  }
+  if (compact) await toggle.click()
+  assert.equal(await deals.getAttribute('aria-current'), 'page')
+  const aiLink = nav.getByRole('link', { name: 'AI work', exact: true })
+  assert.equal(await aiLink.getAttribute('href'), '/ai-work')
+  if (compact) await checkTouchTarget(aiLink)
+  await aiLink.click()
+  await page.waitForURL(`${base}/ai-work`)
+  await page.getByRole('heading', { name: /AI work/i, level: 1 }).waitFor()
+  await checkWidth()
+  if (compact) await toggle.click()
+  assert.equal(await aiLink.getAttribute('aria-current'), 'page')
+  assert.equal(await deals.getAttribute('href'), '/opportunities')
+  await nav.getByRole('link', { name: 'Property studies', exact: true }).click()
+  await page.waitForURL(`${base}/#work`)
+  await page.locator('#studies-title').waitFor()
+  assert.equal(await page.locator('#opportunities-title').count(), 0)
+  assert.equal(await page.getByRole('heading', { name: 'WYN Intelligence', exact: true }).count(), 0)
 
   for (const [label, hash] of sectionLinks) {
     if (compact) await toggle.click()
@@ -155,10 +194,20 @@ async function checkAsiaVillage() {
 
 async function checkAIWork() {
   await page.getByRole('link', { name: /explore my ai work/i }).click()
-  assert.equal(new URL(page.url()).hash, '#ai-work')
-  const section = page.locator('#ai-work')
+  await page.waitForURL(`${base}/ai-work`)
+  const section = page.getByRole('main')
+  await section.getByRole('heading', { name: /AI work/i, level: 1 }).waitFor()
   for (const name of ['WYN Intelligence', 'Neurospark Marketing', 'MicroCommit']) {
     assert.ok(await section.getByRole('heading', { name, exact: true }).isVisible())
+  }
+  for (const [name, url] of [
+    ['Miguel Closes', 'https://www.miguelcloses.com/'],
+    ['Cortez Landscaping', 'https://www.cortezlandscapingmn.com/'],
+  ]) {
+    const project = section.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) })
+    const link = project.getByRole('link', { name: 'Visit ' + name, exact: true })
+    assert.ok(await link.isVisible())
+    assert.equal(await link.getAttribute('href'), url)
   }
   const disclosure = section.locator('details')
   assert.equal(await disclosure.getAttribute('open'), null)
@@ -181,7 +230,7 @@ async function checkAIWork() {
     const track = await page.request.get(info.captions)
     assert.match(await track.text(), /^WEBVTT\b/)
     await video.evaluate(element => element.play())
-    await page.waitForFunction(label => Array.from(document.querySelectorAll('#ai-work video'))
+    await page.waitForFunction(label => Array.from(document.querySelectorAll('main video'))
       .some(element => element.getAttribute('aria-label') === label && element.currentTime > 0.1),
     await video.getAttribute('aria-label'), { timeout: 5000 })
     await video.evaluate(element => element.pause())
@@ -218,7 +267,7 @@ async function checkRotatedPhone(touch) {
   await touch.setViewportSize({ width: 844, height: 390 })
   assert.ok(await menu.isVisible(), 'Landscape phones should retain the compact navigation')
   if (await menu.getAttribute('aria-expanded') === 'false') await menu.tap()
-  for (const label of ['Property studies', 'About', 'AI work', 'Contact']) {
+  for (const label of ['Deals & searches', 'Property studies', 'About', 'AI work', 'Contact']) {
     const link = nav.getByRole('link', { name: label, exact: true })
     await checkTouchTarget(link)
     const rect = await link.boundingBox()
@@ -227,10 +276,10 @@ async function checkRotatedPhone(touch) {
   await checkWidth(touch)
   await touch.screenshot({ path: `${output}/landscape-menu-844.png` })
   await nav.getByRole('link', { name: 'AI work', exact: true }).tap()
-  assert.equal(new URL(touch.url()).hash, '#ai-work')
+  await touch.waitForURL(`${base}/ai-work`)
   assert.equal(await menu.getAttribute('aria-expanded'), 'false')
   await nav.getByRole('link', { name: 'Contact', exact: true }).tap()
-  assert.equal(new URL(touch.url()).hash, '#contact')
+  await touch.waitForURL(`${base}/#contact`)
 }
 
 async function checkTabletAbout(touch) {
@@ -312,10 +361,10 @@ async function checkSkylineMotion() {
     const menu = nav.getByRole('button', { name: 'Menu', exact: true })
     await menu.tap()
     await nav.getByRole('link', { name: 'AI work', exact: true }).tap()
-    assert.equal(new URL(touch.url()).hash, '#ai-work')
+    await touch.waitForURL(`${base}/ai-work`)
     assert.equal(await menu.getAttribute('aria-expanded'), 'false')
     await nav.getByRole('link', { name: 'Contact', exact: true }).tap()
-    assert.equal(new URL(touch.url()).hash, '#contact')
+    await touch.waitForURL(`${base}/#contact`)
     await checkRotatedPhone(touch)
     await checkTabletAbout(touch)
   } finally {
@@ -402,6 +451,21 @@ async function checkSiteAccess(width) {
 }
 
 try {
+  const aiResponse = await page.goto(`${base}/ai-work`)
+  assert.equal(aiResponse.status(), 200)
+  await page.getByRole('heading', { name: /AI work/i, level: 1 }).waitFor()
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://daniloojeda.com/ai-work')
+  assert.match(await page.title(), /AI Work/i)
+  await page.goto(`${base}/?from=bookmark#ai-work`)
+  await page.waitForURL(`${base}/ai-work?from=bookmark`)
+  await page.getByRole('heading', { name: /AI work/i, level: 1 }).waitFor()
+  const response = await page.goto(`${base}/opportunities`)
+  assert.equal(response.status(), 200)
+  await page.getByRole('heading', { level: 1, name: 'Deals & client searches' }).waitFor()
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://daniloojeda.com/opportunities')
+  await page.goto(`${base}/?from=bookmark#opportunities`)
+  await page.waitForURL(`${base}/opportunities?from=bookmark`)
+  await page.getByRole('heading', { level: 1, name: 'Deals & client searches' }).waitFor()
   await page.goto(base)
   await page.evaluate(() => document.fonts.ready)
   assert.equal(await page.title(), 'Danilo Ojeda | Twin Cities Commercial Real Estate')
@@ -477,7 +541,7 @@ try {
   assert.equal(new URL(page.url()).hash, '#record')
   await checkAIWork()
   await page.getByRole('link', { name: 'Discuss a property', exact: true }).click()
-  assert.equal(new URL(page.url()).hash, '#contact')
+  await page.waitForURL(`${base}/#contact`)
   await checkContactOptions(1440)
   await page.getByRole('link', { name: 'Image credits' }).click()
   assert.equal(await page.locator('h1').textContent(), 'Photography credits')
@@ -521,7 +585,7 @@ try {
   }
 
   assert.deepEqual(errors, [])
-  console.log('Passed mobile and desktop navigation, landscape touch navigation, tablet layout, contact prompts, tap targets, hero motion, monochrome branding, property studies, AI walkthroughs, site access, and legal routes.')
+  console.log('Passed mobile and desktop navigation, standalone deals and AI pages, legacy links, landscape touch navigation, tablet layout, contact prompts, tap targets, hero motion, monochrome branding, property studies, AI walkthroughs, site access, and legal routes.')
 } finally {
   await browser.close()
 }

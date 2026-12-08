@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 const sections = [
+  { href: "/opportunities", label: "Deals & searches" },
   { href: "#work", label: "Property studies" },
   { href: "#record", label: "About" },
-  { href: "#ai-work", label: "AI work" },
+  { href: "/ai-work", label: "AI work" },
 ];
 
-export default function PrimaryNavigation() {
+export default function PrimaryNavigation({ currentPath }: { currentPath: string }) {
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -39,6 +40,7 @@ export default function PrimaryNavigation() {
   function followLink(event: MouseEvent<HTMLAnchorElement>) {
     if (!open || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     setOpen(false);
+    if (event.currentTarget.pathname !== window.location.pathname || !event.currentTarget.hash) return;
     const section = document.getElementById(event.currentTarget.hash.slice(1));
     if (section) {
       section.tabIndex = -1;
@@ -61,9 +63,16 @@ export default function PrimaryNavigation() {
         Menu <span className="nav-chevron" aria-hidden="true" />
       </button>
       <div id="primary-sections" className="nav-sections" data-open={open}>
-        {sections.map(({ href, label }) => <a key={href} href={href} onClick={followLink}>{label}</a>)}
+        {sections.map(({ href, label }) => (
+          <a
+            key={href}
+            href={currentPath !== "/" && href.startsWith("#") ? "/" + href : href}
+            aria-current={href === currentPath ? "page" : undefined}
+            onClick={followLink}
+          >{label}</a>
+        ))}
       </div>
-      <a className="header-contact" href="#contact" onClick={followLink}>
+      <a className="header-contact" href={currentPath === "/" ? "#contact" : "/#contact"} onClick={followLink}>
         <span className="contact-label-full">Discuss a property</span>
         <span className="contact-label-short">Contact</span>
         <span className="arrow northeast" aria-hidden="true" />

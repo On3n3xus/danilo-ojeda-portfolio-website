@@ -53,14 +53,14 @@ img { display: block; max-width: 100%; }
 .masthead { background: var(--base); position: relative; z-index: 5; }
 .masthead-inner, .masthead nav, .brand, .header-contact, .nav-sections { display: flex; align-items: center; }
 .masthead-inner { min-height: 76px; justify-content: space-between; gap: 24px; }
-.brand { width: 178px; min-height: 44px; flex: none; }
+.brand { width: clamp(178px, 19vw, 210px); min-height: 44px; flex: none; }
 .brand img { display: block; width: 100%; height: auto; }
 .masthead nav { gap: clamp(22px, 3.6vw, 58px); }
 .nav-sections { gap: clamp(20px, 3vw, 42px); }
 .nav-toggle, .contact-label-short { display: none; }
 .masthead nav a, .nav-toggle { font: 700 12px/1.35 var(--sans); text-decoration: none; }
 .nav-sections a { color: #d1d2d3; }
-.nav-sections a:hover { color: white; text-decoration: underline; text-underline-offset: 5px; }
+.nav-sections a:hover, .nav-sections a[aria-current="page"] { color: white; text-decoration: underline; text-underline-offset: 5px; }
 .header-contact, .hero-button {
   color: #17191b; background: linear-gradient(104deg, #f1f1ee, #cbcccd);
   display: inline-flex; align-items: center; justify-content: center; gap: 18px;
@@ -167,7 +167,7 @@ img { display: block; max-width: 100%; }
 @media (max-width: 650px) {
   .container { --page-inset: max(20px, env(safe-area-inset-left), env(safe-area-inset-right)); }
   .masthead-inner { gap: 8px; }
-  .masthead .brand { width: clamp(128px, 37vw, 164px); }
+  .masthead .brand { width: clamp(140px, 40vw, 184px); }
   .masthead nav { gap: 5px; }
   .hero { min-height: auto; }
   .hero-content { padding-block: 40px 29px; }

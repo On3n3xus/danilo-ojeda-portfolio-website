@@ -1,9 +1,33 @@
-import { defineConfig } from 'vite'
+import { resolve } from 'node:path'
+import { defineConfig, type PreviewServer } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// https://vite.dev/config/
+function servePortfolioPages(server: Pick<PreviewServer, 'middlewares'>) {
+  server.middlewares.use((request, _response, next) => {
+    // Serve the same HTML as the production rewrite, with or without a trailing slash.
+    request.url = request.url?.replace(/^\/(opportunities|ai-work)\/?(?=\?|$)/, '/$1.html')
+    next()
+  })
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'portfolio-pages',
+      configureServer: servePortfolioPages,
+      configurePreviewServer: servePortfolioPages,
+    },
+  ],
+  build: {
+    rolldownOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        opportunities: resolve(import.meta.dirname, 'opportunities.html'),
+        aiWork: resolve(import.meta.dirname, 'ai-work.html'),
+      },
+    },
+  },
   server: {
     port: Number(process.env.PORT) || 5173,
     strictPort: false,

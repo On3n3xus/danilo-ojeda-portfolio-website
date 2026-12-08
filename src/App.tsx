@@ -4,20 +4,34 @@ import AIWork from "./components/AIWork";
 import SkylineHero from "./components/SkylineHero";
 import PrimaryNavigation from "./components/PrimaryNavigation";
 import BrokerageContact from "./components/BrokerageContact";
+import BrokerageOpportunities from "./components/BrokerageOpportunities";
 import { LegalPage } from "./LegalPage";
 
-function Brand() {
+const portfolioPages = {
+  "/": PortfolioHome,
+  "/opportunities": BrokerageOpportunities,
+  "/ai-work": AIWork,
+};
+
+function Brand({ homeHref }: { homeHref: string }) {
   return (
-    <a className="brand" href="#top" aria-label="Danilo Ojeda, home">
+    <a className="brand" href={homeHref} aria-label="Danilo Ojeda, home">
       <img src="/brand/danilo-ojeda-on-dark.svg" alt="" width="272" height="60" />
     </a>
   );
 }
 
-function PortfolioPage() {
+function PortfolioPage({ path }: { path: keyof typeof portfolioPages }) {
+  const PageContent = portfolioPages[path];
+  const homeHref = path === "/" ? "#top" : "/";
   useEffect(() => {
     function followFragment() {
-      const target = document.getElementById(window.location.hash.slice(1));
+      const fragment = window.location.hash.slice(1);
+      if (path === "/" && (fragment === "opportunities" || fragment === "ai-work")) {
+        window.location.replace("/" + fragment + window.location.search);
+        return;
+      }
+      const target = document.getElementById(fragment);
       if (!target) return;
       if (target.matches(".study-card")) {
         const details = target.querySelector<HTMLDetailsElement>(".study-details");
@@ -29,18 +43,43 @@ function PortfolioPage() {
     followFragment();
     window.addEventListener("hashchange", followFragment);
     return () => window.removeEventListener("hashchange", followFragment);
-  }, []);
+  }, [path]);
 
   return (
     <div className="portfolio" id="top">
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="masthead">
         <div className="container masthead-inner">
-          <Brand />
-          <PrimaryNavigation />
+          <Brand homeHref={homeHref} />
+          <PrimaryNavigation currentPath={path} />
         </div>
       </header>
-      <main id="main">
+      <main id="main" tabIndex={-1}>
+        <PageContent />
+      </main>
+      <footer className="site-footer">
+        <div className="container footer-inner">
+          <div><Brand homeHref={homeHref} /><span className="footer-affiliation">WYN Group</span></div>
+          <nav id="social" className="social-links" aria-label="Social profiles">
+            <a href="https://www.linkedin.com/in/daniloojeda/" rel="me">LinkedIn</a>
+            <a href="https://www.facebook.com/dloojeda" rel="me">Facebook</a>
+            <a href="https://www.instagram.com/daniloojeda_/" rel="me">Instagram</a>
+            <a href="https://www.tiktok.com/@on3n3xus" rel="me">TikTok</a>
+          </nav>
+          <nav aria-label="Site information">
+            <a href="/images/credits.html">Image credits</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function PortfolioHome() {
+  return (
+    <>
         <section className="hero" aria-labelledby="hero-title">
           <SkylineHero />
           <div className="portrait-orbit" aria-hidden="true" />
@@ -95,33 +134,14 @@ function PortfolioPage() {
               <p className="about-lead">I work in commercial real estate at WYN Group in the Twin Cities.</p>
               <p>My focus includes retail and industrial properties, neighborhood shopping centers, and redevelopment. I also look at how spaces fit specific uses, from restaurants and childcare centers to nonprofits. I start with what a property earns today, how people use it, and what it would take to make it work for the next owner or tenant.</p>
               <p>My background in technology and cybersecurity informs how I verify property information, test assumptions, and trace the numbers behind a decision back to their sources.</p>
-              <a className="text-link" href="#ai-work">Explore my AI work <span className="arrow down" aria-hidden="true" /></a>
+              <a className="text-link" href="/ai-work">Explore my AI work <span className="arrow northeast" aria-hidden="true" /></a>
               <a className="text-link" href="https://www.wyngroup.com/team">Meet the WYN Group team <span className="arrow northeast" aria-hidden="true" /></a>
             </div>
           </div>
         </section>
 
-        <AIWork />
-
         <BrokerageContact />
-      </main>
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <div><Brand /><span className="footer-affiliation">WYN Group</span></div>
-          <nav id="social" className="social-links" aria-label="Social profiles">
-            <a href="https://www.linkedin.com/in/daniloojeda/" rel="me">LinkedIn</a>
-            <a href="https://www.facebook.com/dloojeda" rel="me">Facebook</a>
-            <a href="https://www.instagram.com/daniloojeda_/" rel="me">Instagram</a>
-            <a href="https://www.tiktok.com/@on3n3xus" rel="me">TikTok</a>
-          </nav>
-          <nav aria-label="Site information">
-            <a href="/images/credits.html">Image credits</a>
-            <a href="/privacy">Privacy</a>
-            <a href="/terms">Terms</a>
-          </nav>
-        </div>
-      </footer>
-    </div>
+    </>
   );
 }
 
@@ -129,5 +149,6 @@ export default function App() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path === "/privacy" || path === "/privacy-policy") return <LegalPage kind="privacy" />;
   if (path === "/terms" || path === "/terms-of-use") return <LegalPage kind="terms" />;
-  return <PortfolioPage />;
+  const page = path.replace(/\.html$/, "");
+  return <PortfolioPage path={page === "/opportunities" || page === "/ai-work" ? page : "/"} />;
 }
