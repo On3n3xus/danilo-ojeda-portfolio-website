@@ -65,8 +65,11 @@ function PortfolioPage() {
         <aside className="container practice-strip" aria-labelledby="practice-title">
           <h2 id="practice-title">Property focus</h2>
           <ul>
-            <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 5 4h14l2 6M3 10h18M5 10v10h14V10M8 20v-6h5v6M9 4l-1 6m7-6 1 6" /></svg>Net-lease retail</li>
-            <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21V5l10-2v18M14 10h6v11M2 21h20M7 9h4m-4 4h4m-4 4h4m6-3h1m-1 3h1" /></svg>Medical office</li>
+            <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 5 4h14l2 6M3 10h18M5 10v10h14V10M8 20v-6h5v6M9 4l-1 6m7-6 1 6" /></svg>Retail &amp; industrial</li>
+            <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18v13H3zM3 11h18M9 11v9m6-9v9M6 4h12" /></svg>Neighborhood shopping centers</li>
+            <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg>Nonprofit spaces</li>
+            <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg>Daycare &amp; early learning</li>
+            <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v5a3 3 0 0 0 6 0V4M7 4v16M19 4c-3 2-4 5-4 9h4m0-9v16"/></svg>Restaurant &amp; food service</li>
             <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 9 9-5 9 5-9 5zM3 13l9 5 9-5M3 17l9 5 9-5" /></svg>Redevelopment</li>
           </ul>
         </aside>
@@ -90,7 +93,7 @@ function PortfolioPage() {
             <div className="about-copy">
               <h2 id="about-title">About Danilo</h2>
               <p className="about-lead">I work in commercial real estate at WYN Group in the Twin Cities.</p>
-              <p>I’ve evaluated net-lease retail, medical office, and redevelopment opportunities. I start with what a building earns today, who uses it, and what would have to change for the next owner or tenant.</p>
+              <p>I’ve evaluated net-lease retail and redevelopment opportunities. I start with what a building earns today, who uses it, and what would have to change for the next owner or tenant.</p>
               <p>My background in technology and cybersecurity shapes how I check assumptions and trace a number back to its source.</p>
               <a className="text-link" href="#ai-work">Explore my AI work <span className="arrow down" aria-hidden="true" /></a>
               <a className="text-link" href="https://www.wyngroup.com/team">Meet the WYN Group team <span className="arrow northeast" aria-hidden="true" /></a>
