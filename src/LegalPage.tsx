@@ -24,7 +24,9 @@ const privacySections: LegalSection[] = [
     content: <>
       <h3>When you visit</h3>
       <p>Hosting and security services may process your IP address, browser and device details, requested pages, referring page, request times, and error information.</p>
+      <p>Vercel Web Analytics measures site visits and counts successful property submissions. The submission event contains no form field values.</p>
       <h3>When you contact Danilo</h3>
+      <p>The matching property form collects your reply email and the property details and notes you submit. Vercel processes the form request and Resend delivers the submission by email to Danilo’s WYN Group inbox.</p>
       <p>Email links open a draft in your email app. If you send the message, your email address, message, attachments, and email delivery information reach Danilo’s WYN Group inbox. A phone link opens your phone app. If you place a call, your carrier may share your number and call details with the recipient.</p>
     </>,
   },

@@ -1,3 +1,5 @@
+import { track } from "@vercel/analytics";
+import { useState, type FormEvent } from "react";
 import { inquiryEmail } from "../data/brokerageContact";
 import { clientSearches, currentDeals } from "../data/brokerageOpportunities";
 
@@ -22,6 +24,66 @@ const searchGroups = [
     prompts: ["Space address or listing link:", "Available square footage:", "Asking rent and expenses:", "Available date:"],
   },
 ] as const;
+
+const propertyFields = [
+  { name: "address", label: "Property address", maxLength: 200 },
+  { name: "size", label: "Square footage", maxLength: 40 },
+  { name: "price", label: "Asking price", maxLength: 80 },
+  { name: "occupancy", label: "Current occupancy", maxLength: 160 },
+] as const;
+
+function MatchingPropertyForm() {
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [fallback, setFallback] = useState("");
+
+  async function submitProperty(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status === "sending") return;
+    const form = event.currentTarget;
+    const body = Object.fromEntries(new FormData(form));
+    setStatus("sending");
+    try {
+      const response = await fetch("/api/matching-property", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (response.status !== 204) throw new Error("Submission failed");
+      form.reset();
+      setStatus("sent");
+    } catch {
+      setFallback(inquiryEmail("Matching property submission", [
+        ...propertyFields.map(({ name, label }) => `${label}: ${body[name]}`),
+        `Reply email: ${body.email}`,
+        `Notes: ${body.notes}`,
+      ]));
+      setStatus("error");
+      return;
+    }
+    track("Property submission succeeded");
+  }
+
+  return (
+    <form className="matching-property" aria-labelledby="matching-property-title" aria-busy={status === "sending"} onSubmit={submitProperty}>
+      <h3 id="matching-property-title">Submit a matching property</h3>
+      <p>Share a property that fits a client search. Your details go directly to Danilo’s WYN Group inbox.</p>
+      <fieldset className="matching-property-fields" disabled={status === "sending"} onChange={() => setStatus("idle")}>
+        {propertyFields.map(({ name, label, maxLength }) => (
+          <label key={name}>
+            {label}
+            <input name={name} maxLength={maxLength} pattern={String.raw`.*\S.*`} required />
+          </label>
+        ))}
+        <label>Reply email<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
+        <label hidden>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+        <label className="matching-property-notes">Notes (optional)<textarea name="notes" rows={4} maxLength={2000} /></label>
+      </fieldset>
+      <button type="submit" disabled={status === "sending"}>{status === "sending" ? "Sending…" : "Send property details"}</button>
+      {status === "sent" && <p role="status">Thanks. Your property details were submitted.</p>}
+      {status === "error" && <p role="alert">Your submission could not be confirmed. Your details are still here. Please try again or <a href={fallback}>open a prefilled email to Danilo</a>.</p>}
+    </form>
+  );
+}
 
 function ClientSearches() {
   return (
@@ -65,6 +127,7 @@ function ClientSearches() {
           );
         })}
       </div>
+      <MatchingPropertyForm />
     </section>
   );
 }

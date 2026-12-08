@@ -21,3 +21,16 @@ node qa-flight.mjs
 ```
 
 The browser check uses the running local preview. Set `QA_URL` to check another local server. It verifies study links and disclosures, contact destinations, responsive layouts, metadata, and the legal routes. The screenshots are saved in `.firecrawl/qa-brokerage/`.
+### Matching property submissions
+
+The form posts to `/api/matching-property`, a Vercel Function. Configure
+`RESEND_API_KEY` with a sending key and `PROPERTY_SUBMISSION_FROM` with an address
+on a domain verified in Resend. Set both as server-side Vercel environment
+variables. The recipient is `danilo@wyngroup.com`. The visitor's email is used
+as Reply-To. The standalone Vite preview does not run the Vercel Function.
+
+### Web Analytics
+
+Enable Web Analytics in the Vercel project and deploy. A plan that supports
+custom events is needed to see `Property submission succeeded` in the dashboard.
+The browser records that event after the submission endpoint returns HTTP 204.
