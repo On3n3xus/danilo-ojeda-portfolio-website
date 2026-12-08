@@ -93,8 +93,8 @@ function PortfolioPage() {
             <div className="about-copy">
               <h2 id="about-title">About Danilo</h2>
               <p className="about-lead">I work in commercial real estate at WYN Group in the Twin Cities.</p>
-              <p>I’ve evaluated net-lease retail and redevelopment opportunities. I start with what a building earns today, who uses it, and what would have to change for the next owner or tenant.</p>
-              <p>My background in technology and cybersecurity shapes how I check assumptions and trace a number back to its source.</p>
+              <p>My focus includes retail and industrial properties, neighborhood shopping centers, and redevelopment. I also look at how spaces fit specific uses, from restaurants and childcare centers to nonprofits. I start with what a property earns today, how people use it, and what it would take to make it work for the next owner or tenant.</p>
+              <p>My background in technology and cybersecurity informs how I verify property information, test assumptions, and trace the numbers behind a decision back to their sources.</p>
               <a className="text-link" href="#ai-work">Explore my AI work <span className="arrow down" aria-hidden="true" /></a>
               <a className="text-link" href="https://www.wyngroup.com/team">Meet the WYN Group team <span className="arrow northeast" aria-hidden="true" /></a>
             </div>
