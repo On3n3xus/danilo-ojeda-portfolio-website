@@ -1,5 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Danilo Ojeda">
-  <rect width="64" height="64" rx="32" fill="#03203d"/>
-  <circle cx="32" cy="32" r="27.5" fill="none" stroke="#eb2f33" stroke-width="3"/>
-  <text x="32" y="38" fill="#639cc5" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" letter-spacing="1" text-anchor="middle">DO</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Danilo Ojeda monogram">
+  <defs>
+    <path id="do-letter-d" fill-rule="evenodd" d="M6 14h16a18 18 0 0 1 0 36H6Zm6 6v24h10a12 12 0 0 0 0-24Z"/>
+    <path id="do-letter-o" fill-rule="evenodd" d="M41 13.5a17.5 18.5 0 1 1 0 37a17.5 18.5 0 1 1 0-37Zm0 6a11.5 12.5 0 1 0 0 25a11.5 12.5 0 1 0 0-25Z"/>
+    <clipPath id="do-top"><path d="M0 0h64v32H0z"/></clipPath>
+    <clipPath id="do-bottom"><path d="M0 32h64v32H0z"/></clipPath>
+    <mask id="do-d-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <path fill="white" d="M0 0h64v64H0z"/>
+      <use href="#do-letter-o" clip-path="url(#do-bottom)" fill="black" stroke="black" stroke-width="3.8"/>
+    </mask>
+    <mask id="do-o-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <path fill="white" d="M0 0h64v64H0z"/>
+      <use href="#do-letter-d" clip-path="url(#do-top)" fill="black" stroke="black" stroke-width="3.8"/>
+    </mask>
+  </defs>
+  <path fill="#D2D3D4" d="M0 0h64v64H0z"/>
+  <g fill="#202226">
+    <use href="#do-letter-d" mask="url(#do-d-cut)"/>
+    <use href="#do-letter-o" mask="url(#do-o-cut)"/>
+  </g>
 </svg>

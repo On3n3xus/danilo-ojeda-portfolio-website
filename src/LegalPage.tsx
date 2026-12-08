@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import "./legal.css";
 
 type LegalPageKind = "privacy" | "terms";
 
@@ -8,223 +9,216 @@ type LegalSection = {
   content: ReactNode;
 };
 
-const effectiveDate = "September 17, 2026";
-const contactEmail = "danilo@neurosparkmarketing.com";
+const contactEmail = "danilo@wyngroup.com";
+const emailLink = <a href={`mailto:${contactEmail}`}>{contactEmail}</a>;
 
 const privacySections: LegalSection[] = [
   {
     id: "scope",
     title: "Scope",
-    content: <p>This Privacy Policy explains how daniloojeda.com collects, uses, shares, and retains information when you visit the site, follow an external link, or contact Danilo Ojeda. It does not cover the separate websites, products, or services shown in the portfolio.</p>,
+    content: <p>This policy explains how Danilo Ojeda handles information when you visit daniloojeda.com or use its email and phone links to get in touch about commercial real estate.</p>,
   },
   {
     id: "information",
     title: "Information collected",
     content: <>
-      <h3>Information you choose to provide</h3>
-      <p>If you use the email link, your email provider processes your email address, message, attachments, and any other information you choose to include.</p>
-      <h3>Information collected automatically</h3>
-      <p>The site and its service providers may receive your IP address, browser and device information, operating system, referring page, pages viewed, timestamps, approximate location derived from your IP address, and basic request, performance, or error data.</p>
+      <h3>When you visit</h3>
+      <p>Hosting and security services may process your IP address, browser and device details, requested pages, referring page, request times, and error information.</p>
+      <h3>When you contact Danilo</h3>
+      <p>Email links open a draft in your email app. If you send the message, your email address, message, attachments, and email delivery information reach Danilo’s WYN Group inbox. A phone link opens your phone app. If you place a call, your carrier may share your number and call details with the recipient.</p>
     </>,
   },
   {
     id: "uses",
     title: "How information is used",
-    content: <ul>
-      <li>Operate, secure, troubleshoot, and improve the site and assistant.</li>
-      <li>Respond to messages or requests you choose to send.</li>
-      <li>Measure and improve site reliability and performance.</li>
-      <li>Detect misuse and comply with legal obligations.</li>
-    </ul>,
+    content: <p>Information is used to deliver and secure the website, troubleshoot errors, respond to the inquiry you send, and meet applicable legal obligations.</p>,
   },
   {
     id: "providers",
-    title: "Tools and service providers",
+    title: "Service providers and external links",
     content: <>
-      <p>These providers support the site and receive information only as needed for their role:</p>
-      <div className="legal-table-wrap">
-        <table>
-          <thead><tr><th>Provider</th><th>Purpose</th><th>Information involved</th></tr></thead>
-          <tbody>
-            <tr><td>Vercel</td><td>Hosting, content delivery, security, and operational logs</td><td>IP address, request details, device and browser data, timestamps, and error or performance data</td></tr>
-            <tr><td>Google Fonts</td><td>Delivering the Outfit and IBM Plex Mono typefaces</td><td>IP address, browser request headers, and requested font files</td></tr>
-            <tr><td>Your email provider and Danilo&apos;s email provider</td><td>Delivering email when you choose the contact link</td><td>Your email address, message, attachments, and standard email metadata</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>LinkedIn, Instagram, Facebook, and portfolio project links are external. Those services receive information only when you follow their links or otherwise interact with them, and their own privacy terms apply.</p>
+      <p>Vercel hosts the website and handles the request data needed to deliver pages and assets. Your email or phone provider and the recipient’s providers handle messages and calls you choose to make.</p>
+      <p>If you follow a property source, photo credit, WYN Group, or social profile link, that website receives your visit. Its own privacy policy governs information you provide there.</p>
     </>,
   },
   {
     id: "sharing",
     title: "Sharing and sale",
-    content: <p>Personal information is not sold for money. Information may be shared with the service providers listed above, professional advisers when necessary, a successor in a business transfer, or government and legal authorities when required by law or reasonably necessary to protect rights, safety, and the integrity of the site.</p>,
+    content: <p>Danilo does not sell personal information. Information may be shared with service providers supporting the site and communications, professional advisers where necessary, a successor in a business transfer, or authorities where required by law or necessary to protect rights and safety.</p>,
   },
   {
     id: "retention",
     title: "Retention and security",
-    content: <>
-      <p>Information is kept only as long as reasonably needed for the purposes described here, to resolve disputes, protect the site, or meet legal obligations. Provider retention periods may differ. You can request deletion of information controlled by Danilo, but providers may retain limited records where required by law, security, or backup practices.</p>
-      <p>Reasonable safeguards are used, but no website, transmission, or storage system is completely secure. Do not send sensitive or confidential information through the assistant or ordinary email.</p>
-    </>,
+    content: <p>Information is retained for the time reasonably needed to address your request, resolve disputes, maintain site security, and meet legal obligations. Providers may apply separate retention periods. Please keep confidential documents and sensitive personal information out of introductory emails.</p>,
   },
   {
     id: "choices",
-    title: "Your choices and rights",
-    content: <>
-      <p>Depending on where you live, you may have rights to request access, correction, deletion, or a copy of your personal information, or to object to or restrict certain processing. You may also use browser controls to clear site data or contact Danilo directly.</p>
-      <p>To make a request, email <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. Identity may need to be verified before a request is completed.</p>
-    </>,
+    title: "Privacy requests",
+    content: <p>Depending on where you live, you may have rights to access, correct, delete, or receive a copy of personal information, or to object to or restrict certain processing. To make a request, email {emailLink}. You may be asked to verify your identity.</p>,
   },
   {
     id: "children",
     title: "Children",
-    content: <p>The site is not directed to children under 13, and personal information from children under 13 is not knowingly collected. If you believe a child has submitted information, contact Danilo so it can be reviewed and deleted where appropriate.</p>,
+    content: <p>This business portfolio is intended for adults. Danilo does not knowingly collect personal information from children under 13. If you believe a child has shared information through a contact link, email {emailLink} so it can be reviewed.</p>,
   },
   {
     id: "changes",
-    title: "Changes and contact",
-    content: <p>This policy may change when the site, tools, or legal requirements change. The date at the top shows the latest revision. Questions or privacy requests can be sent to <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p>,
+    title: "Updates and contact",
+    content: <p>This policy may change as the site or its providers change. The effective date identifies the latest revision. Send privacy questions to {emailLink}.</p>,
   },
 ];
 
 const termsSections: LegalSection[] = [
   {
     id: "acceptance",
-    title: "Acceptance",
-    content: <p>These Terms govern your use of daniloojeda.com. By accessing or using the site, you agree to these Terms and the Privacy Policy. If you do not agree, do not use the site.</p>,
+    title: "Using this site",
+    content: <p>These terms govern your use of daniloojeda.com. By using the site, you agree to these terms and the <a href="/privacy">Privacy Policy</a>.</p>,
   },
   {
     id: "purpose",
-    title: "Site purpose",
-    content: <p>The site is a personal portfolio and general informational resource about Danilo Ojeda&apos;s experience, projects, and services. Site content is not legal, financial, investment, cybersecurity, brokerage, employment, medical, or other professional advice. You are responsible for evaluating information and obtaining advice suited to your circumstances.</p>,
+    title: "Property studies",
+    content: <>
+      <p>Danilo Ojeda’s portfolio explores Twin Cities commercial real estate through public records and published property materials. Each study identifies its sources, the questions being considered, and the date of the analysis.</p>
+      <p>Studies are for general information. Confirm current property details, availability, financial assumptions, and legal requirements with the relevant parties before making a transaction decision. Reading a study or using a contact link does not create an agency or advisory relationship.</p>
+    </>,
   },
   {
     id: "acceptable-use",
     title: "Acceptable use",
-    content: <>
-      <p>You may use the site for lawful, personal, and legitimate business-evaluation purposes. You may not:</p>
-      <ul>
-        <li>Attempt to bypass security, access non-public systems, or interfere with the site.</li>
-        <li>Use automated means to overload, probe, scrape, or extract content at unreasonable volume.</li>
-        <li>Transmit malware, illegal content, confidential third-party data, or abusive material through the site.</li>
-        <li>Misrepresent your identity or use the site to violate another person&apos;s rights.</li>
-        <li>Copy, republish, sell, or create misleading derivatives of site content without permission.</li>
-      </ul>
-    </>,
+    content: <p>You may use the portfolio for lawful personal and business evaluation. Do not interfere with the site, attempt unauthorized access, overload its services, share malicious material, or use its content in a misleading way.</p>,
   },
   {
     id: "ownership",
-    title: "Ownership",
-    content: <p>Unless otherwise stated, the site design, text, graphics, original media, and code presentation are owned by Danilo Ojeda or used with permission. Project names, logos, screenshots, and third-party materials belong to their respective owners. You receive a limited, revocable, non-transferable right to view and use the site under these Terms.</p>,
+    title: "Ownership and credits",
+    content: <p>Original text and design belong to their respective owners. Property names, photographs, and third-party materials remain subject to their owners’ rights. Follow the license and attribution terms shown with credited materials. For other reuse beyond applicable law, obtain permission from the rights holder.</p>,
   },
   {
     id: "submissions",
     title: "Messages and submissions",
-    content: <p>You are responsible for information you send through email or the assistant and confirm that you have the right to provide it. Do not submit trade secrets, regulated data, credentials, or information subject to another person&apos;s confidentiality obligations. Feedback about the site may be used to improve it without an obligation to compensate you, but ownership of your pre-existing materials remains yours.</p>,
+    content: <p>You are responsible for having permission to share materials you send. Keep confidential third-party information, credentials, and regulated personal data out of introductory correspondence. You retain ownership of the materials you provide.</p>,
   },
   {
     id: "third-parties",
-    title: "Third-party services and links",
-    content: <p>The site relies on or links to third-party services, including Vercel, Google Fonts, email providers, social platforms, and the websites of featured projects. Third parties control their own services, availability, security, content, and terms. A link or integration does not mean Danilo endorses every statement, product, or practice of that third party.</p>,
+    title: "External links",
+    content: <p>Property records, press coverage, brokerage websites, and social profiles are maintained by their respective owners. Their content, availability, and terms can change independently of this portfolio.</p>,
   },
   {
     id: "availability",
     title: "Availability and changes",
-    content: <p>The site and any feature may be changed, suspended, restricted, or removed at any time. There is no promise that the site will always be available, secure, error-free, or compatible with every browser or device. These Terms may also be updated. Continued use after an update means you accept the revised Terms.</p>,
+    content: <p>The site and these terms may be updated from time to time. Features or content may be changed or removed. Continued use after an update means you accept the revised terms.</p>,
   },
   {
     id: "disclaimers",
     title: "Disclaimers",
-    content: <p>To the fullest extent allowed by law, the site, content, and related services are provided “as is” and “as available,” without warranties of accuracy, availability, merchantability, fitness for a particular purpose, title, or non-infringement. Portfolio examples describe prior or ongoing work and do not guarantee similar results.</p>,
+    content: <p>To the extent permitted by law, the site and its content are provided as available, without warranties of accuracy, availability, merchantability, fitness for a particular purpose, title, or non-infringement. Discussion of a property carries no guarantee of future performance.</p>,
   },
   {
     id: "liability",
     title: "Limitation of liability",
-    content: <p>To the fullest extent allowed by law, Danilo Ojeda will not be liable for indirect, incidental, special, consequential, exemplary, or punitive damages, lost profits, lost data, business interruption, or losses arising from your use of or inability to use the site, external links, or site content. Nothing in these Terms limits liability that cannot legally be limited.</p>,
+    content: <p>To the extent permitted by law, Danilo Ojeda will not be liable for indirect, incidental, special, consequential, exemplary, or punitive damages, lost profits, lost data, or business interruption arising from use of the site, its content, or external links. These terms preserve liability that applicable law requires.</p>,
   },
   {
     id: "law",
     title: "Governing law",
-    content: <p>These Terms are governed by the laws of the State of Minnesota, without regard to conflict-of-law rules. Any dispute relating to the site will be brought in a state or federal court with jurisdiction in Minnesota, unless applicable law requires otherwise. If any part of these Terms is unenforceable, the remaining parts remain in effect.</p>,
+    content: <p>Minnesota law governs these terms, without regard to conflict-of-law rules. Disputes relating to the site will be brought before a state or federal court with jurisdiction in Minnesota, unless applicable law requires otherwise. If a provision is unenforceable, the remaining terms continue in effect.</p>,
   },
   {
     id: "contact",
     title: "Contact",
-    content: <p>Questions about these Terms can be sent to <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p>,
+    content: <p>For questions about these terms or the use of portfolio materials, email {emailLink}.</p>,
   },
 ];
 
 const pageContent = {
   privacy: {
     label: "Privacy Policy",
-    title: "Your information should have a visible path.",
-    summary: "What this site collects, why it is used, and how the tools behind the experience handle it.",
+    summary: "How information is handled when you visit Danilo Ojeda’s portfolio or contact him about commercial real estate.",
     sections: privacySections,
   },
   terms: {
     label: "Terms of Use",
-    title: "Clear terms for a public portfolio.",
-    summary: "The rules for using this site, its content, contact links, and external destinations.",
+    summary: "The terms for using Danilo Ojeda’s commercial real estate portfolio, property studies, and contact links.",
     sections: termsSections,
   },
-} satisfies Record<LegalPageKind, { label: string; title: string; summary: string; sections: LegalSection[] }>;
-
-function LegalFooter() {
-  return <footer className="legal-footer">
-    <p>Danilo Ojeda</p>
-    <nav aria-label="Legal links"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href={`mailto:${contactEmail}`}>Contact</a></nav>
-    <small>AI systems for commercial real estate</small>
-  </footer>;
-}
+};
 
 export function LegalPage({ kind }: { kind: LegalPageKind }) {
   const page = pageContent[kind];
 
   useEffect(() => {
-    const previousTitle = document.title;
-    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    const title = `${page.label} | Danilo Ojeda`;
+    const url = `https://daniloojeda.com/${kind}`;
+    const tags = [
+      ['meta[name="description"]', page.summary],
+      ['meta[property="og:title"]', title],
+      ['meta[property="og:description"]', page.summary],
+      ['meta[property="og:url"]', url],
+      ['meta[name="twitter:title"]', title],
+      ['meta[name="twitter:description"]', page.summary],
+    ];
+    const previousTags = tags.map(([selector, content]) => {
+      const element = document.querySelector<HTMLMetaElement>(selector);
+      const previous = element?.content;
+      if (element) element.content = content;
+      return { element, previous };
+    });
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    const previousDescription = description?.content;
     const previousCanonical = canonical?.href;
-
-    document.title = `${page.label} | Danilo Ojeda`;
-    if (description) description.content = page.summary;
-    if (canonical) canonical.href = `https://daniloojeda.com/${kind}`;
-    document.documentElement.scrollTop = 0;
+    const previousTitle = document.title;
+    document.title = title;
+    if (canonical) canonical.href = url;
 
     return () => {
       document.title = previousTitle;
-      if (description && previousDescription) description.content = previousDescription;
       if (canonical && previousCanonical) canonical.href = previousCanonical;
+      previousTags.forEach(({ element, previous }) => {
+        if (element && previous !== undefined) element.content = previous;
+      });
     };
   }, [kind, page.label, page.summary]);
 
-  return <main className="legal-shell">
-    <header className="legal-nav">
-      <a className="nav-mark" href="/" aria-label="Danilo Ojeda, home"><span>DO</span><b>Danilo Ojeda</b></a>
-      <nav aria-label="Legal navigation"><a href={kind === "privacy" ? "/terms" : "/privacy"}>{kind === "privacy" ? "Terms" : "Privacy"}</a><a className="nav-contact" href="/">Back home</a></nav>
+  return <div className="policy-shell">
+    <a className="policy-skip" href="#policy-content">Skip to content</a>
+    <header className="policy-bar">
+      <div className="policy-wrap policy-nav">
+        <a className="policy-brand" href="/" aria-label="Danilo Ojeda, home">
+          <img src="/brand/danilo-ojeda-on-dark.svg" alt="" width="272" height="60" />
+        </a>
+        <a href="/" className="policy-back"><span aria-hidden="true">← </span>Back to portfolio</a>
+      </div>
     </header>
-
-    <header className="legal-hero">
-      <p>{page.label}</p>
-      <h1>{page.title}</h1>
-      <div><span>{page.summary}</span><time dateTime="2026-09-17">Effective {effectiveDate}</time></div>
-    </header>
-
-    <div className="legal-layout">
-      <aside className="legal-toc" aria-label={`${page.label} contents`}>
-        <p>On this page</p>
-        <nav>{page.sections.map((section) => <a key={section.id} href={`#${section.id}`}>{section.title}</a>)}</nav>
-      </aside>
-      <article className="legal-content">
-        {page.sections.map((section) => <section id={section.id} key={section.id}>
-          <h2>{section.title}</h2>
-          <div>{section.content}</div>
-        </section>)}
-      </article>
-    </div>
-
-    <LegalFooter />
-  </main>;
+    <main id="policy-content" tabIndex={-1}>
+      <div className="policy-head">
+        <div className="policy-wrap">
+          <h1>{page.label}</h1>
+          <p>{page.summary}</p>
+          <time dateTime="2026-12-08">Effective December 8, 2026</time>
+        </div>
+      </div>
+      <div className="policy-wrap policy-columns">
+        <aside className="policy-index">
+          <nav aria-label="On this page">
+            <h2>On this page</h2>
+            {page.sections.map(section => <a key={section.id} href={`#${section.id}`}>{section.title}</a>)}
+          </nav>
+        </aside>
+        <article className="policy-copy">
+          {page.sections.map(section => <section key={section.id} id={section.id}>
+            <h2>{section.title}</h2>
+            {section.content}
+          </section>)}
+        </article>
+      </div>
+    </main>
+    <footer className="policy-footer">
+      <div className="policy-wrap">
+        <p>Danilo Ojeda <span>Commercial real estate at WYN Group</span></p>
+        <nav aria-label="Footer">
+          <a href="/privacy" aria-current={kind === "privacy" ? "page" : undefined}>Privacy</a>
+          <a href="/terms" aria-current={kind === "terms" ? "page" : undefined}>Terms</a>
+          <a href={`mailto:${contactEmail}`}>Contact</a>
+        </nav>
+      </div>
+    </footer>
+  </div>;
 }

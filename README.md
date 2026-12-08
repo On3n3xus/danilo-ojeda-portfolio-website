@@ -1,33 +1,23 @@
-# daniloojeda.com
+# Danilo Ojeda’s Twin Cities commercial real estate portfolio
 
-Danilo Ojeda's interactive portfolio for AI systems in commercial real estate.
+This React, TypeScript, and Vite site presents Danilo’s Twin Cities commercial property analyses and WYN Group contact details. The studies cover redevelopment at Burnsville Center, storefront access at Asia Mall in Eden Prairie, and customer traffic between floors at Asia Village in Blaine.
 
-The experience follows one property inquiry through a six-stage pipeline:
+The AI work section includes WYN Intelligence, Neurospark Marketing and MicroCommit. Both video walkthroughs play on request and include captions.
 
-1. Inquiry capture
-2. Voice conversation
-3. Intent structuring
-4. CRM handoff
-5. Automated follow-up
-6. Booked meeting
+## Local preview
 
-The fixed Three.js layer is decorative. Native document scrolling, project evidence, keyboard navigation, reduced-motion support, and the full content experience remain available without it.
+```sh
+npm run dev -- --host 127.0.0.1 --port 5178 --strictPort
+```
 
-## Stack
+Open [the local preview](http://127.0.0.1:5178/). The email and phone links open the visitor’s own applications.
 
-- Vite
-- TypeScript
-- Three.js
-- Native HTML forms and dialog
-- No UI or animation framework
+## Verification
 
-## Commands
-
-```bash
-npm run dev
+```sh
 npm run build
 npm run lint
 node qa-flight.mjs
 ```
 
-The QA script captures desktop and mobile checkpoints and verifies the interactive pipeline, diagnostic, navigation, and contact dialog without submitting the live form.
+The browser check uses the running local preview. Set `QA_URL` to check another local server. It verifies study links and disclosures, contact destinations, responsive layouts, metadata, and the legal routes. The screenshots are saved in `.firecrawl/qa-brokerage/`.

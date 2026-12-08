@@ -1,79 +1,527 @@
+import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
-const BASE = process.env.QA_URL || 'http://127.0.0.1:5173'
-const OUT = '.firecrawl/qa-atlas'
-await mkdir(OUT, { recursive: true })
+const base = process.env.QA_URL || 'http://127.0.0.1:5178'
+const output = '.firecrawl/qa-brokerage'
+await mkdir(output, { recursive: true })
 
 const browser = await chromium.launch()
-const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
-const browserErrors = []
-
-page.on('console', (message) => {
-  if (message.type() === 'error') browserErrors.push(`console: ${message.text()}`)
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
+const errors = []
+page.on('pageerror', error => errors.push(error.message))
+page.on('console', message => {
+  if (message.type() === 'error') errors.push(message.text())
 })
-page.on('pageerror', (error) => browserErrors.push(`page: ${error.message}`))
+page.on('response', response => {
+  if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`)
+})
 
-await page.goto(BASE, { waitUntil: 'networkidle' })
-await page.locator('.hero').waitFor({ state: 'visible' })
-await page.screenshot({ path: `${OUT}/01-hero-desktop.png` })
-
-await page.locator('#atlas').scrollIntoViewIfNeeded()
-await page.locator('[data-stage="3"]').click()
-await page.getByText('The CRM becomes the source of truth.').waitFor({ state: 'visible' })
-await page.screenshot({ path: `${OUT}/02-atlas-desktop.png` })
-
-await page.locator('#wyn').scrollIntoViewIfNeeded()
-await page.screenshot({ path: `${OUT}/03-wyn-desktop.png` })
-
-await page.locator('#record').scrollIntoViewIfNeeded()
-await page.screenshot({ path: `${OUT}/04-record-desktop.png` })
-
-await page.locator('#diagnostic').scrollIntoViewIfNeeded()
-await page.getByLabel('Several disconnected places').check()
-await page.getByLabel('It depends or is unknown').check()
-await page.getByLabel('Across several systems').check()
-await page.getByRole('button', { name: 'Build my starting map' }).click()
-await page.getByText('Start with one operational record.').waitFor({ state: 'visible' })
-await page.screenshot({ path: `${OUT}/05-diagnostic-desktop.png` })
-
-await page.getByRole('button', { name: 'Book a system review' }).click()
-await page.locator('#contact-dialog').waitFor({ state: 'visible' })
-await page.screenshot({ path: `${OUT}/06-contact-desktop.png` })
-await page.getByRole('button', { name: 'Close contact form' }).click()
-
-await page.setViewportSize({ width: 390, height: 844 })
-await page.goto(BASE, { waitUntil: 'networkidle' })
-await page.screenshot({ path: `${OUT}/07-hero-mobile.png` })
-
-await page.getByRole('button', { name: 'Menu' }).click()
-await page.getByRole('navigation', { name: 'Primary navigation' }).waitFor({ state: 'visible' })
-await page.screenshot({ path: `${OUT}/08-menu-mobile.png` })
-for (let index = 0; index < 5; index += 1) await page.keyboard.press('Tab')
-const focusAfterMenuLoop = await page.evaluate(() => document.activeElement?.className)
-if (focusAfterMenuLoop !== 'brand') throw new Error(`Mobile menu focus escaped to ${focusAfterMenuLoop}`)
-await page.getByRole('link', { name: 'The system' }).click()
-await page.waitForTimeout(100)
-const focusAfterMenuNavigation = await page.evaluate(() => document.activeElement?.id)
-if (focusAfterMenuNavigation !== 'atlas') throw new Error(`Navigation focus did not move to #atlas: ${focusAfterMenuNavigation}`)
-
-await page.locator('[data-stage="5"]').click()
-await page.getByText('A conversation reaches the calendar.').waitFor({ state: 'visible' })
-await page.screenshot({ path: `${OUT}/09-atlas-mobile.png` })
-
-await page.locator('#wyn').scrollIntoViewIfNeeded()
-await page.screenshot({ path: `${OUT}/10-wyn-mobile.png` })
-
-await page.locator('#record').scrollIntoViewIfNeeded()
-await page.screenshot({ path: `${OUT}/11-record-mobile.png` })
-
-await page.locator('#diagnostic').scrollIntoViewIfNeeded()
-await page.screenshot({ path: `${OUT}/12-diagnostic-mobile.png` })
-
-await browser.close()
-
-if (browserErrors.length) {
-  throw new Error(`Browser errors:\n${browserErrors.join('\n')}`)
+async function checkWidth(target = page) {
+  const scrollWidth = await target.evaluate(() => document.documentElement.scrollWidth)
+  assert.ok(scrollWidth <= target.viewportSize().width, 'Horizontal overflow at ' + target.viewportSize().width + 'px')
 }
 
-console.log(`QA complete. Screenshots saved in ${OUT}`)
+async function checkTouchTarget(link) {
+  const bounds = await link.boundingBox()
+  assert.ok(bounds && bounds.width >= 44 && bounds.height >= 44,
+    `Expected a 44px tap target for ${await link.innerText()}`)
+}
+
+async function checkPrimaryNavigation(width) {
+  const nav = page.getByRole('navigation', { name: 'Primary navigation' })
+  const toggle = nav.getByRole('button', { name: 'Menu', exact: true })
+  const compact = width <= 800
+  const contact = nav.getByRole('link', { name: compact ? 'Contact' : 'Discuss a property', exact: true })
+  const sectionLinks = [
+    ['Property studies', '#work'], ['About', '#record'], ['AI work', '#ai-work'],
+  ]
+  assert.ok(await contact.isVisible())
+  assert.equal(await toggle.isVisible(), compact)
+  if (compact) {
+    await checkTouchTarget(contact)
+    await checkTouchTarget(toggle)
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    for (const [label] of sectionLinks) {
+      assert.equal(await nav.getByRole('link', { name: label, exact: true }).isVisible(), false)
+    }
+    await toggle.focus()
+    await page.keyboard.press('Enter')
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+    await page.keyboard.press('Tab')
+    assert.equal(await page.locator(':focus').textContent(), 'Property studies')
+    await page.keyboard.press('Escape')
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    assert.ok(await toggle.evaluate(button => button === document.activeElement))
+  }
+
+  for (const [label, hash] of sectionLinks) {
+    if (compact) await toggle.click()
+    const link = nav.getByRole('link', { name: label, exact: true })
+    assert.ok(await link.isVisible())
+    assert.ok(await contact.isVisible())
+    assert.equal(await link.getAttribute('href'), hash)
+    if (compact) {
+      await checkTouchTarget(link)
+      await checkWidth()
+    }
+    if (width === 390 && hash === '#work') {
+      await page.screenshot({ path: `${output}/mobile-menu-390.png` })
+    }
+    await link.click()
+    assert.equal(new URL(page.url()).hash, hash)
+    if (compact) {
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+      const masthead = await page.getByRole('banner').boundingBox()
+      const destination = await page.locator(hash).boundingBox()
+      assert.ok(masthead && Math.abs(masthead.y) < 1, 'Mobile masthead scrolled out of view')
+      assert.ok(destination && destination.y >= masthead.y + masthead.height - 1, 'Header covers the target section')
+      assert.ok(await page.locator(hash).evaluate(section => document.activeElement === section))
+    }
+  }
+  await contact.click()
+  assert.equal(new URL(page.url()).hash, '#contact')
+}
+
+async function checkContactOptions(width) {
+  const section = page.locator('#contact')
+  const email = section.getByRole('link', { name: /danilo@wyngroup\.com/i })
+  assert.equal(new URL(await email.getAttribute('href')).pathname, 'danilo@wyngroup.com')
+  const phone = section.getByRole('link', { name: '651-408-5082' })
+  assert.equal(await phone.getAttribute('href'), 'tel:+16514085082')
+  if (width <= 800) {
+    await checkTouchTarget(email)
+    await checkTouchTarget(phone)
+  }
+  const paths = [
+    ['Evaluate a property', 'Twin Cities investment property inquiry', [/address/i, /decision/i, /timing/i], '#burnsville-center'],
+    ['Find a space', 'Twin Cities space requirement inquiry', [/business|intended use/i, /preferred area/i, /square footage/i, /move.in/i], '#asia-mall'],
+  ]
+  for (const [name, subject, prompts, study] of paths) {
+    assert.ok(await section.getByRole('heading', { name, exact: true }).isVisible())
+    const link = section.getByRole('link', { name, exact: true })
+    if (width <= 800) await checkTouchTarget(link)
+    const href = await link.getAttribute('href')
+    assert.equal(await page.locator(`${study} .study-contact`).getAttribute('href'), href)
+    const url = new URL(href)
+    assert.equal(url.protocol, 'mailto:')
+    assert.equal(url.pathname, 'danilo@wyngroup.com')
+    assert.equal(url.searchParams.get('subject'), subject)
+    for (const prompt of prompts) assert.match(url.searchParams.get('body'), prompt)
+  }
+  await checkWidth()
+  if (width === 390) await section.screenshot({ path: `${output}/contact-options-390.png` })
+}
+
+async function checkImages() {
+  for (const img of await page.locator('img').all()) {
+    if (await img.getAttribute('loading') === 'lazy') await img.scrollIntoViewIfNeeded()
+    await img.evaluate(element => element.decode())
+  }
+}
+
+async function checkSocialProfiles(profile) {
+  const profiles = new Map([
+    ['LinkedIn', 'https://www.linkedin.com/in/daniloojeda/'],
+    ['Facebook', 'https://www.facebook.com/dloojeda'],
+    ['Instagram', 'https://www.instagram.com/daniloojeda_/'],
+    ['TikTok', 'https://www.tiktok.com/@on3n3xus'],
+  ])
+  const navigation = page.getByRole('navigation', { name: 'Social profiles' })
+  for (const [name, url] of profiles) {
+    const link = navigation.getByRole('link', { name, exact: true })
+    assert.ok(await link.isVisible(), `${name} link should be visible`)
+    assert.equal(await link.getAttribute('href'), url)
+  }
+  const visibleUrls = await navigation.getByRole('link').evaluateAll(links => links.map(link => link.href))
+  assert.deepEqual([...visibleUrls].sort(), [...profile.sameAs].sort(), 'Visible and structured profile URLs differ')
+}
+
+async function checkAsiaVillage() {
+  const study = page.locator('#asia-village')
+  assert.equal(await study.getByRole('heading', { level: 3 }).textContent(), 'Asia Village')
+  assert.match(await study.locator('.study-meta').innerText(), /Blaine/i)
+  assert.match(await study.locator('.study-notes').innerText(), /Northtown Mall/)
+  const sources = await study.locator('.study-notes a').evaluateAll(links => links.map(link => link.href))
+  assert.ok(sources.includes('https://www.blainemn.gov/3993/Asia-Village'))
+  assert.ok(sources.includes('https://www.asiavillagemn.com/'))
+  const image = study.locator('.study-image img')
+  await image.evaluate(element => element.decode())
+  assert.match(await image.getAttribute('alt'), /Northtown/i)
+  assert.match(await study.locator('figcaption').innerText(), /2023/)
+  assert.equal(await study.getByRole('link', { name: 'Direct link to this study' }).getAttribute('href'), '#asia-village')
+  await study.screenshot({ path: `${output}/asia-village-desktop.png` })
+}
+
+async function checkAIWork() {
+  await page.getByRole('link', { name: /explore my ai work/i }).click()
+  assert.equal(new URL(page.url()).hash, '#ai-work')
+  const section = page.locator('#ai-work')
+  for (const name of ['WYN Intelligence', 'Neurospark Marketing', 'MicroCommit']) {
+    assert.ok(await section.getByRole('heading', { name, exact: true }).isVisible())
+  }
+  const disclosure = section.locator('details')
+  assert.equal(await disclosure.getAttribute('open'), null)
+  await disclosure.locator('summary').focus()
+  await page.keyboard.press('Enter')
+  assert.ok(await disclosure.locator('video').isVisible())
+  const videos = await section.locator('video').all()
+  assert.equal(videos.length, 2)
+  for (const video of videos) {
+    const info = await video.evaluate(element => ({
+      paused: element.paused, autoplay: element.autoplay, controls: element.controls,
+      poster: element.poster, source: element.querySelector('source')?.src,
+      captions: element.querySelector('track[kind="captions"][srclang="en"]')?.src,
+    }))
+    assert.ok(info.paused && !info.autoplay && info.controls, 'Walkthroughs should play on request')
+    for (const url of [info.poster, info.source, info.captions]) {
+      assert.equal(new URL(url).origin, new URL(base).origin)
+      assert.ok((await page.request.head(url)).ok(), `Unavailable walkthrough asset: ${url}`)
+    }
+    const track = await page.request.get(info.captions)
+    assert.match(await track.text(), /^WEBVTT\b/)
+    await video.evaluate(element => element.play())
+    await page.waitForFunction(label => Array.from(document.querySelectorAll('#ai-work video'))
+      .some(element => element.getAttribute('aria-label') === label && element.currentTime > 0.1),
+    await video.getAttribute('aria-label'), { timeout: 5000 })
+    await video.evaluate(element => element.pause())
+  }
+  await disclosure.locator('summary').click()
+  assert.equal(await disclosure.getAttribute('open'), null)
+}
+
+async function sampleSkylineShift(targetPage, shouldBeStill) {
+  const samples = await targetPage.locator('.skyline-photo picture').evaluate(async picture => {
+    const offsets = []
+    for (let frame = 0; frame < 18; frame++) {
+      await new Promise(requestAnimationFrame)
+      const transform = getComputedStyle(picture).transform
+      const matrix = new DOMMatrix(transform === 'none' ? undefined : transform)
+      offsets.push(matrix.m41)
+      matrix.m41 = 0
+      if (!matrix.isIdentity) throw new Error('Skyline tilted, scaled, or moved off its horizontal axis')
+    }
+    return offsets
+  })
+  assert.ok(samples.every(x => Math.abs(x) <= (shouldBeStill ? 0.001 : 3.001)),
+    shouldBeStill ? 'Skyline moved while it should be still' : 'Skyline exceeded 3 CSS px')
+  return samples.at(-1)
+}
+
+async function checkRotatedPhone(touch) {
+  const menu = touch.getByRole('button', { name: 'Menu', exact: true })
+  const nav = touch.getByRole('navigation', { name: 'Primary navigation' })
+  await touch.goto(base)
+  await touch.evaluate(() => document.fonts.ready)
+  await menu.tap()
+  assert.equal(await menu.getAttribute('aria-expanded'), 'true')
+  await touch.setViewportSize({ width: 844, height: 390 })
+  assert.ok(await menu.isVisible(), 'Landscape phones should retain the compact navigation')
+  if (await menu.getAttribute('aria-expanded') === 'false') await menu.tap()
+  for (const label of ['Property studies', 'About', 'AI work', 'Contact']) {
+    const link = nav.getByRole('link', { name: label, exact: true })
+    await checkTouchTarget(link)
+    const rect = await link.boundingBox()
+    assert.ok(rect.y >= 0 && rect.y + rect.height <= 390, label + ' should be reachable in landscape')
+  }
+  await checkWidth(touch)
+  await touch.screenshot({ path: `${output}/landscape-menu-844.png` })
+  await nav.getByRole('link', { name: 'AI work', exact: true }).tap()
+  assert.equal(new URL(touch.url()).hash, '#ai-work')
+  assert.equal(await menu.getAttribute('aria-expanded'), 'false')
+  await nav.getByRole('link', { name: 'Contact', exact: true }).tap()
+  assert.equal(new URL(touch.url()).hash, '#contact')
+}
+
+async function checkTabletAbout(touch) {
+  for (const width of [820, 900]) {
+    await touch.setViewportSize({ width, height: 760 })
+    await touch.goto(`${base}/#record`)
+    await touch.evaluate(() => document.fonts.ready)
+    const about = touch.locator('#record')
+    const photo = about.locator('figure')
+    await photo.locator('img').evaluate(image => image.decode())
+    const imageBox = await photo.boundingBox()
+    const textBox = await about.locator('.about-copy').boundingBox()
+    const separated = imageBox.x + imageBox.width <= textBox.x + 1 ||
+      textBox.x + textBox.width <= imageBox.x + 1 ||
+      imageBox.y + imageBox.height <= textBox.y + 1 ||
+      textBox.y + textBox.height <= imageBox.y + 1
+    assert.ok(separated, `About image overlaps the copy at ${width}px`)
+    await checkWidth(touch)
+  }
+}
+
+async function checkSkylineMotion() {
+  const hero = page.locator('.hero')
+  const getHeadlineBounds = () => hero.locator('h1').evaluate(heading => {
+    const rect = heading.getBoundingClientRect()
+    return [rect.left + scrollX, rect.top + scrollY, rect.width, rect.height]
+  })
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto(base)
+  await hero.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
+  await page.evaluate(() => document.fonts.ready)
+  await sampleSkylineShift(page, true)
+  const headlineBounds = await getHeadlineBounds()
+  const bounds = await hero.boundingBox()
+  const y = bounds.y + bounds.height / 2
+  await page.mouse.move(bounds.x + 1, y)
+  const left = await sampleSkylineShift(page, false)
+  await page.mouse.move(bounds.x + bounds.width - 1, y)
+  const right = await sampleSkylineShift(page, false)
+  assert.ok(left * right < 0, 'Desktop pointer should produce a small shift in each direction')
+  assert.deepEqual(await getHeadlineBounds(), headlineBounds, 'Pointer input moved the headline')
+  await page.screenshot({ path: `${output}/skyline-active-desktop.png` })
+
+  await page.mouse.move(0, 0)
+  await page.waitForFunction(() => {
+    const transform = getComputedStyle(document.querySelector('.skyline-photo picture')).transform
+    return transform === 'none' || Math.abs(new DOMMatrix(transform).m41) < 0.001
+  })
+  await page.evaluate(() => scrollTo(0, 200))
+  await sampleSkylineShift(page, true)
+  assert.deepEqual(await getHeadlineBounds(), headlineBounds, 'Scroll moved the headline relative to the document')
+  await page.evaluate(() => scrollTo(0, 0))
+
+  await page.mouse.move(bounds.x + 1, y)
+  await sampleSkylineShift(page, false)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.mouse.move(bounds.x + bounds.width - 1, y)
+  await sampleSkylineShift(page, true)
+
+  const touch = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'no-preference',
+  })
+  try {
+    await touch.goto(base)
+    const touchHero = touch.locator('.hero')
+    await touchHero.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
+    for (const image of await touchHero.locator('img').all()) {
+      await image.scrollIntoViewIfNeeded()
+      assert.equal(await touchHero.evaluate(hero => hero.scrollLeft), 0, 'The cropped hero photo shifted the page composition')
+    }
+    await touch.evaluate(() => scrollTo(0, 0))
+    await touch.touchscreen.tap(380, 200)
+    await touchHero.dispatchEvent('pointermove', { pointerType: 'touch', clientX: 380, clientY: 200 })
+    await sampleSkylineShift(touch, true)
+    await touch.evaluate(() => scrollTo(0, 150))
+    await sampleSkylineShift(touch, true)
+    const nav = touch.getByRole('navigation', { name: 'Primary navigation' })
+    const menu = nav.getByRole('button', { name: 'Menu', exact: true })
+    await menu.tap()
+    await nav.getByRole('link', { name: 'AI work', exact: true }).tap()
+    assert.equal(new URL(touch.url()).hash, '#ai-work')
+    assert.equal(await menu.getAttribute('aria-expanded'), 'false')
+    await nav.getByRole('link', { name: 'Contact', exact: true }).tap()
+    assert.equal(new URL(touch.url()).hash, '#contact')
+    await checkRotatedPhone(touch)
+    await checkTabletAbout(touch)
+  } finally {
+    await touch.close()
+  }
+  await page.goto(base)
+}
+
+async function checkHeroLayout(width) {
+  const heading = page.locator('.hero h1')
+  const portrait = page.locator('.hero').getByRole('img', { name: 'Danilo Ojeda', exact: true })
+  assert.ok(await portrait.isVisible(), `Danilo’s hero portrait is missing at ${width}px`)
+  await portrait.evaluate(image => image.decode())
+  const headlineFits = await heading.evaluate(element => {
+    const bounds = element.closest('.hero').getBoundingClientRect()
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent.trim() || node.parentElement.closest('.sr-only')) continue
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      for (const rect of range.getClientRects()) {
+        if (rect.left < bounds.left - 1 || rect.right > bounds.right + 1) return false
+      }
+    }
+    return true
+  })
+  assert.ok(headlineFits, `Hero headline clipped at ${width}px`)
+  assert.ok(await heading.evaluate(element => getComputedStyle(element).fontFamily.includes('Anton') &&
+    [...document.fonts].some(face => face.family.includes('Anton') && face.status === 'loaded')),
+  'The local display font should render the hero heading')
+  await page.screenshot({ path: `${output}/charcoal-hero-${width}.png` })
+}
+
+async function checkSiteAccess(width) {
+  const article = page.locator('#asia-mall')
+  const detail = article.locator('details#asia-mall-access')
+  const summary = detail.locator(':scope > summary')
+  const guide = article.locator('.access-guide')
+  const image = article.locator('.study-image img')
+  const markers = article.locator('.access-marker')
+  const editorial = article.locator('.study-details')
+
+  assert.equal(await detail.getAttribute('open'), null)
+  assert.match(await summary.innerText(), /show site access/i)
+  assert.equal(await guide.isVisible(), false)
+  assert.equal(await article.locator('.access-marker:visible').count(), 0)
+
+  await summary.focus()
+  await page.keyboard.press('Enter')
+  await guide.waitFor({ state: 'visible' })
+  assert.match(await summary.innerText(), /hide site access/i)
+  assert.equal(await editorial.getAttribute('open'), null)
+  assert.equal(await markers.count(), 3)
+  assert.equal(await guide.locator('li:visible').count(), 3)
+  const notes = await guide.innerText()
+  for (const term of [/driveway/i, /parking/i, /entrance|storefront|frontage/i]) {
+    assert.match(notes, term)
+  }
+
+  await image.evaluate(element => element.decode())
+  await image.scrollIntoViewIfNeeded()
+  const bounds = await image.boundingBox()
+  const naturalRatio = await image.evaluate(element => element.naturalWidth / element.naturalHeight)
+  assert.ok(bounds && Math.abs(bounds.width / bounds.height - naturalRatio) < 0.01, 'The open aerial should display its full frame')
+  if (await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    assert.equal(await article.locator('.access-overlay').evaluate(element => getComputedStyle(element).animationName), 'none')
+  }
+  for (const marker of await markers.all()) {
+    const pin = await marker.boundingBox()
+    assert.ok(pin && pin.x >= bounds.x && pin.x + pin.width <= bounds.x + bounds.width &&
+      pin.y >= bounds.y && pin.y + pin.height <= bounds.y + bounds.height,
+    'Site access marker falls outside the displayed aerial')
+  }
+  await checkWidth()
+  if (width === 1440 || width === 390) {
+    await article.screenshot({ path: `${output}/asia-mall-access-${width}.png`, animations: 'disabled' })
+  }
+
+  await summary.focus()
+  await page.keyboard.press('Space')
+  await guide.waitFor({ state: 'hidden' })
+  assert.match(await summary.innerText(), /show site access/i)
+  assert.ok(await summary.evaluate(element => element === document.activeElement))
+}
+
+try {
+  await page.goto(base)
+  await page.evaluate(() => document.fonts.ready)
+  assert.equal(await page.title(), 'Danilo Ojeda | Twin Cities Commercial Real Estate')
+  const profile = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText())
+  assert.equal(profile.worksFor.name, 'WYN Group')
+  assert.equal(profile.email, 'mailto:danilo@wyngroup.com')
+  await checkSocialProfiles(profile)
+  const shareImage = await page.locator('meta[property="og:image"]').getAttribute('content')
+  const shareResponse = await page.request.get(new URL(new URL(shareImage).pathname, base).href)
+  assert.ok(shareResponse.ok())
+  const logo = page.getByRole('banner').getByRole('link', { name: 'Danilo Ojeda, home' }).locator('img')
+  assert.equal(await logo.getAttribute('src'), '/brand/danilo-ojeda-on-dark.svg')
+  await logo.evaluate(image => image.decode())
+  const brandColors = await logo.evaluate(async lockup => {
+    const favicon = new Image()
+    favicon.src = document.querySelector('link[rel="icon"]').href
+    await favicon.decode()
+    return [lockup, favicon].map(image => {
+      const canvas = document.createElement('canvas')
+      canvas.width = image === lockup ? 272 : 64
+      canvas.height = image === lockup ? 60 : 64
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+      const rgba = (x, y) => Array.from(ctx.getImageData(x, y, 1, 1).data)
+      return { tile: rgba(2, 2), stem: rgba(8, 32) }
+    })
+  })
+  for (const colors of brandColors) {
+    assert.deepEqual(colors.tile, [210, 211, 212, 255], 'Interlock tile should be silver')
+    assert.deepEqual(colors.stem, [32, 34, 38, 255], 'Interlock initials should be charcoal')
+  }
+  await checkSkylineMotion()
+  await page.keyboard.press('Tab')
+  assert.equal(await page.locator(':focus').textContent(), 'Skip to content')
+  await page.keyboard.press('Enter')
+  assert.equal(new URL(page.url()).hash, '#main')
+
+  await checkImages()
+  await checkWidth()
+  await page.goto(base)
+  await page.locator('.study-image img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: `${output}/desktop.png` })
+  await page.getByRole('link', { name: 'Explore property studies' }).click()
+  assert.equal(new URL(page.url()).hash, '#work')
+
+  for (const [id, subject] of [
+    ['burnsville-center', 'Twin Cities investment property inquiry'],
+    ['asia-mall', 'Twin Cities space requirement inquiry'],
+    ['asia-village', 'Twin Cities retail property inquiry'],
+  ]) {
+    const article = page.locator(`#${id}`)
+    const summary = article.locator('.study-details > summary')
+    await summary.focus()
+    await page.keyboard.press('Enter')
+    assert.ok(await article.getByRole('heading', { name: 'What I’d verify' }).isVisible())
+    assert.ok(await article.locator('.study-notes a').count() >= 2)
+    const link = new URL(await article.locator('.study-contact').getAttribute('href'))
+    assert.equal(link.pathname, 'danilo@wyngroup.com')
+    assert.equal(link.searchParams.get('subject'), subject)
+    await page.keyboard.press('Enter')
+    assert.equal(await article.locator('.study-details').getAttribute('open'), null)
+    await page.goto(`${base}/#${id}`)
+    await article.locator('.study-notes').waitFor({ state: 'visible' })
+  }
+  await checkAsiaVillage()
+  assert.equal(await page.locator('#asia-mall-access').getAttribute('open'), null)
+  await page.goto(`${base}/#asia-mall-access`)
+  await page.reload()
+  await page.locator('#asia-mall .access-guide').waitFor({ state: 'visible' })
+  assert.equal(await page.locator('#asia-mall .study-details').getAttribute('open'), null)
+  await page.getByRole('link', { name: 'About', exact: true }).click()
+  assert.equal(new URL(page.url()).hash, '#record')
+  await checkAIWork()
+  await page.getByRole('link', { name: 'Discuss a property', exact: true }).click()
+  assert.equal(new URL(page.url()).hash, '#contact')
+  await checkContactOptions(1440)
+  await page.getByRole('link', { name: 'Image credits' }).click()
+  assert.equal(await page.locator('h1').textContent(), 'Photography credits')
+  await page.getByRole('link', { name: 'Back to Danilo Ojeda’s portfolio' }).click()
+
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 })
+    await page.emulateMedia({ reducedMotion: width === 1440 ? 'no-preference' : 'reduce' })
+    await page.goto(base)
+    await page.evaluate(() => document.fonts.ready)
+    await checkWidth()
+    await checkImages()
+    await page.evaluate(() => scrollTo(0, 0))
+    await checkHeroLayout(width)
+    if (width === 390) await page.screenshot({ path: `${output}/mobile.png`, fullPage: true })
+    await checkPrimaryNavigation(width)
+    await checkContactOptions(width)
+    await page.getByRole('link', { name: 'Explore property studies' }).click()
+    await checkSiteAccess(width)
+    await page.locator('#asia-mall .study-details > summary').click()
+    await checkWidth()
+    assert.ok(await page.locator('#asia-mall .study-notes').isVisible())
+    assert.equal(await page.locator('#asia-mall-access').getAttribute('open'), null)
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const [route, title, canonical] of [
+    ['privacy', 'Privacy Policy', 'privacy'], ['privacy-policy', 'Privacy Policy', 'privacy'],
+    ['terms', 'Terms of Use', 'terms'], ['terms-of-use', 'Terms of Use', 'terms'],
+  ]) {
+    const response = await page.goto(`${base}/${route}`)
+    assert.equal(response.status(), 200)
+    assert.equal(await page.locator('h1').textContent(), title)
+    assert.equal(await page.title(), `${title} | Danilo Ojeda`)
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), `https://daniloojeda.com/${canonical}`)
+    const policyLogo = page.getByRole('link', { name: 'Danilo Ojeda, home' }).locator('img')
+    assert.equal(await policyLogo.getAttribute('src'), '/brand/danilo-ojeda-on-dark.svg')
+    await policyLogo.evaluate(image => image.decode())
+    if (route === 'privacy') await page.screenshot({ path: `${output}/charcoal-privacy-390.png` })
+    await checkWidth()
+  }
+
+  assert.deepEqual(errors, [])
+  console.log('Passed mobile and desktop navigation, landscape touch navigation, tablet layout, contact prompts, tap targets, hero motion, monochrome branding, property studies, AI walkthroughs, site access, and legal routes.')
+} finally {
+  await browser.close()
+}
