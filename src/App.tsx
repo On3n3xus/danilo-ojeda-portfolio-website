@@ -4,7 +4,7 @@ import AIWork from "./components/AIWork";
 import SkylineHero from "./components/SkylineHero";
 import PrimaryNavigation from "./components/PrimaryNavigation";
 import BrokerageContact from "./components/BrokerageContact";
-import BrokerageOpportunities from "./components/BrokerageOpportunities";
+import BrokerageOpportunities, { HomepageOpportunities } from "./components/BrokerageOpportunities";
 import { LegalPage } from "./LegalPage";
 
 const portfolioPages = {
@@ -122,6 +122,8 @@ function PortfolioHome() {
             <PropertyStudies />
           </div>
         </section>
+
+        <HomepageOpportunities />
 
         <section className="about-section" id="record" aria-labelledby="about-title">
           <div className="container about-layout">

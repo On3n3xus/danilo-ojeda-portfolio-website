@@ -1,3 +1,4 @@
+import { useState, type CSSProperties } from "react";
 import "./asia-mall-access.css";
 
 const stops = [
@@ -25,8 +26,12 @@ const stops = [
 ];
 
 export default function AsiaMallAccess({ image, alt }: { image: string; alt: string }) {
+  const [activeStop, setActiveStop] = useState(0);
+
   return (
-    <details className="access-study" id="asia-mall-access">
+    <details className="access-study" id="asia-mall-access" onToggle={(event) => {
+      if (!event.currentTarget.open) setActiveStop(0);
+    }}>
       <summary aria-labelledby="access-toggle-label">
         <span className="study-image access-frame">
           <img className="access-cover" src={image} alt={alt} width="512" height="302" />
@@ -39,7 +44,8 @@ export default function AsiaMallAccess({ image, alt }: { image: string; alt: str
           <span className="access-date" aria-hidden="true">2023 aerial</span>
           <span className="access-overlay" aria-hidden="true">
             {stops.map((stop, index) => (
-              <span className="access-marker" key={stop.name} style={{ left: `${stop.x}%`, top: `${stop.y}%` }}>
+              <span className="access-marker" key={stop.name} data-active={index === activeStop}
+                style={{ left: `${stop.x}%`, top: `${stop.y}%`, "--stop-delay": `${index * 160}ms` } as CSSProperties}>
                 <span className="access-number">{index + 1}</span>
                 <span className="access-label">{stop.label}</span>
               </span>
@@ -53,8 +59,11 @@ export default function AsiaMallAccess({ image, alt }: { image: string; alt: str
         <ol>
           {stops.map((stop, index) => (
             <li key={stop.name}>
-              <span className="access-key" aria-hidden="true">{index + 1}</span>
-              <div><strong>{stop.name}</strong><p>{stop.note}</p></div>
+              <button type="button" className="access-step" aria-pressed={index === activeStop} onClick={() => setActiveStop(index)}>
+                <span className="access-key" aria-hidden="true">{index + 1}</span>
+                <span>{stop.name}</span>
+              </button>
+              <p>{stop.note}</p>
             </li>
           ))}
         </ol>

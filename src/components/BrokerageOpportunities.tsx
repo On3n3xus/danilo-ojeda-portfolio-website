@@ -25,6 +25,43 @@ const searchGroups = [
   },
 ] as const;
 
+export function HomepageOpportunities() {
+  const deal = currentDeals.find((item) => item.category === "Property for sale") ?? currentDeals[0];
+  const search = clientSearches.find((item) => item.kind === "buyer") ?? clientSearches[0];
+  if (!deal && !search) return null;
+
+  return (
+    <section className="home-opportunities" aria-labelledby="home-opportunities-title">
+      <div className="container">
+        <div className="section-intro">
+          <h2 id="home-opportunities-title">Deals &amp; client searches</h2>
+          <a className="text-link" href="/opportunities">View all deals and searches <span className="arrow northeast" aria-hidden="true" /></a>
+        </div>
+        <div className="deal-grid">
+          {deal && (
+            <article className="deal-card">
+              <p className="deal-category">Current WYN deal</p>
+              <h3>{deal.title}</h3>
+              <p className="opportunity-area">{deal.area}</p>
+              <p>{deal.terms}</p>
+              <a className="text-link" href="/opportunities#available-properties">See current deals <span className="arrow northeast" aria-hidden="true" /></a>
+            </article>
+          )}
+          {search && (
+            <article className="deal-card">
+              <p className="deal-category">{search.kind === "buyer" ? "Buyer search" : "Tenant search"}</p>
+              <h3>{search.title}</h3>
+              <p className="opportunity-area">{search.area}</p>
+              {search.size && <p>{search.size}{search.budget && ` · ${search.budget}`}</p>}
+              <a className="text-link" href={`/opportunities#${search.kind}-searches`}>See search criteria <span className="arrow northeast" aria-hidden="true" /></a>
+            </article>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const propertyFields = [
   { name: "address", label: "Property address", maxLength: 200 },
   { name: "size", label: "Square footage", maxLength: 40 },

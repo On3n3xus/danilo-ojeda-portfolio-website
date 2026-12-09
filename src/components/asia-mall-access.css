@@ -91,6 +91,13 @@
   border: 2px solid white;
   box-shadow: 0 1px 3px #0009;
 }
+.access-marker[data-active="true"] { z-index: 2; }
+.access-marker[data-active="true"] .access-number {
+  color: #191b1e;
+  background: #fff;
+  outline: 3px solid var(--wyn-red);
+  outline-offset: 1px;
+}
 .access-label {
   display: none;
   top: 50%;
@@ -105,8 +112,11 @@
   .access-label { display: block; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .access-study[open] .access-overlay { animation: access-reveal .24s ease-out both; }
-  @keyframes access-reveal { from { opacity: 0; } to { opacity: 1; } }
+  .access-study[open] .access-marker { animation: access-reveal .24s ease-out var(--stop-delay) both; }
+  @keyframes access-reveal {
+    from { opacity: 0; transform: translate(-50%, -30%); }
+    to { opacity: 1; transform: translate(-50%, -50%); }
+  }
 }
 .access-guide {
   padding: clamp(16px, 3.8cqw, 24px);
@@ -119,9 +129,14 @@
 }
 .access-guide > p { margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.6; }
 .access-guide ol { margin: 16px 0; padding: 0; list-style: none; }
-.access-guide li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; }
-.access-guide strong { font-size: 14px; line-height: 1.4; }
-.access-guide li p { font-size: 13px; line-height: 1.6; color: var(--muted); }
+.access-guide li + li { margin-top: 8px; }
+.access-step {
+  display: flex; align-items: center; gap: 9px; min-height: 44px; width: 100%; padding: 6px 8px;
+  text-align: left; color: var(--ink); font: 700 14px/1.4 var(--sans);
+  background: transparent; border: 1px solid transparent; border-radius: 6px; cursor: pointer;
+}
+.access-step:hover, .access-step[aria-pressed="true"] { background: #191b1e; border-color: #777a80; }
+.access-guide li p { padding-inline: 37px 8px; font-size: 13px; line-height: 1.6; color: var(--muted); }
 .access-key { flex: none; width: 19px; height: 19px; font-size: 11px; }
 .access-sources { padding-top: 12px; border-top: 1px solid var(--rule); }
 .access-sources a { color: var(--ink); text-underline-offset: 3px; }

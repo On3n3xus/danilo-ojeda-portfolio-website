@@ -286,8 +286,8 @@ async function sampleSkylineShift(targetPage, shouldBeStill) {
     }
     return offsets
   })
-  assert.ok(samples.every(x => Math.abs(x) <= (shouldBeStill ? 0.001 : 3.001)),
-    shouldBeStill ? 'Skyline moved while it should be still' : 'Skyline exceeded 3 CSS px')
+  assert.ok(samples.every(x => Math.abs(x) <= (shouldBeStill ? 0.001 : 14.001)),
+    shouldBeStill ? 'Skyline moved while it should be still' : 'Skyline exceeded 14 CSS px')
   return samples.at(-1)
 }
 
@@ -459,6 +459,14 @@ async function checkSiteAccess(width) {
   assert.equal(await editorial.getAttribute('open'), null)
   assert.equal(await markers.count(), 3)
   assert.equal(await guide.locator('li:visible').count(), 3)
+  for (const [index, name] of ['Technology Drive driveway', 'Surface parking', 'Mall entrance'].entries()) {
+    const step = guide.getByRole('button', { name, exact: true })
+    await checkTouchTarget(step)
+    await step.click()
+    assert.equal(await step.getAttribute('aria-pressed'), 'true')
+    assert.equal(await markers.nth(index).getAttribute('data-active'), 'true')
+    assert.equal(await guide.locator('button[aria-pressed="true"]').count(), 1)
+  }
   const notes = await guide.innerText()
   for (const term of [/driveway/i, /parking/i, /entrance|storefront|frontage/i]) {
     assert.match(notes, term)
@@ -598,6 +606,13 @@ try {
     await checkImages()
     await page.evaluate(() => scrollTo(0, 0))
     await checkHeroLayout(width)
+    const homepageDeals = page.getByRole('region', { name: 'Deals & client searches', exact: true })
+    await homepageDeals.getByRole('heading', { name: '2524 Nicollet Avenue' }).waitFor()
+    await homepageDeals.getByRole('heading', { name: 'Second-generation childcare building' }).waitFor()
+    assert.equal(await homepageDeals.getByRole('link', { name: 'View all deals and searches' }).getAttribute('href'), '/opportunities')
+    assert.equal(await homepageDeals.getByRole('link', { name: 'See search criteria' }).getAttribute('href'), '/opportunities#buyer-searches')
+    assert.match(await page.locator('.skyline-photo img').evaluate(img => img.currentSrc),
+      width <= 650 ? /riverfront-hero-mobile\.webp$/ : /riverfront-hero\.webp$/)
     if (width === 390) await page.screenshot({ path: `${output}/mobile.png`, fullPage: true })
     await checkPrimaryNavigation(width)
     await checkContactOptions(width)
@@ -617,6 +632,7 @@ try {
     }
     await checkSiteAccess(width)
     await page.locator('#asia-mall .study-details > summary').click()
+    await page.locator('#asia-mall .study-notes').waitFor({ state: 'visible' })
     await checkWidth()
     assert.ok(await page.locator('#asia-mall .study-notes').isVisible())
     assert.equal(await page.locator('#asia-mall-access').getAttribute('open'), null)

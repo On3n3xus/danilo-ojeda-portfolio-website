@@ -40,6 +40,12 @@
 .deal-card .deal-terms { margin-block: 14px 20px; color: var(--ink); }
 .deal-contact { width: 100%; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--rule); }
 .deal-contact p { font-size: 13px; }
+.home-opportunities { padding-block: clamp(36px, 5vw, 72px); border-top: 1px solid var(--rule); }
+.home-opportunities .deal-card h3 { font: 700 clamp(19px, 2vw, 25px)/1.25 var(--sans); }
+.home-opportunities .deal-card p { color: var(--muted); font-size: 14px; line-height: 1.55; }
+.home-opportunities .deal-card .deal-category { font-size: 12px; }
+.home-opportunities .opportunity-area { margin-block: 5px 10px; }
+.home-opportunities .deal-card .text-link { margin-top: auto; }
 .client-searches { padding-top: 28px; margin-top: 32px; border-top: 1px solid var(--rule); }
 .client-searches p { max-width: 65ch; }
 .client-searches > p { margin-block: 12px 24px; }
@@ -132,6 +138,20 @@
 .study-close, .study-details[open] .study-read { display: none; }
 .study-details[open] .study-close { display: inline; }
 .study-details summary:hover::after { color: #181a1d; background: #eeefed; border-color: #eeefed; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .study-image img:not(.access-map) { transition: transform 230ms ease-out; }
+  .study-card:hover .study-image img:not(.access-map) { transform: scale(1.035); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+    .study-details { interpolate-size: allow-keywords; }
+    .study-details::details-content {
+      block-size: 0; overflow: clip;
+      transition: block-size 180ms ease-out, content-visibility 180ms allow-discrete;
+    }
+    .study-details[open]::details-content { block-size: auto; }
+  }
+}
 .study-notes { padding-block: 7px 18px; color: #dadbde; overflow-wrap: anywhere; }
 .study-notes h4 { padding-block: 17px 4px; color: var(--ink); font: 700 15px/1.45 var(--sans); }
 .study-notes ul { padding-left: 1.2em; margin: 4px 0 12px; }

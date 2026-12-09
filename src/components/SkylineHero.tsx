@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import "./skyline-hero.css";
 
-const maxShiftPx = 3;
+const maxShiftPx = 14;
 
 export default function SkylineHero() {
   const figureRef = useRef<HTMLElement>(null);
@@ -11,7 +11,7 @@ export default function SkylineHero() {
     const hero = figure?.parentElement;
     if (!figure || !hero) return;
 
-    const motion = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const motion = matchMedia("(min-width: 651px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
 
     const centerPhoto = () => figure.style.removeProperty("--skyline-shift");
     const movePhoto = (event: PointerEvent) => {
@@ -44,8 +44,8 @@ export default function SkylineHero() {
   return (
     <figure ref={figureRef} className="hero-photo skyline-photo" aria-hidden="true">
       <picture>
-        <source media="(max-width: 640px)" srcSet="/images/twin-cities-hero-mobile.webp" />
-        <img src="/images/twin-cities-hero.webp" alt="" />
+        <source media="(max-width: 650px)" srcSet="/images/riverfront-hero-mobile.webp" />
+        <img src="/images/riverfront-hero.webp" alt="" />
       </picture>
     </figure>
   );
