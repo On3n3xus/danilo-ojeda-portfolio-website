@@ -61,7 +61,7 @@ async function checkCurrentDeals(compact) {
 async function checkPrimaryNavigation(width) {
   const nav = page.getByRole('navigation', { name: 'Primary navigation' })
   const toggle = nav.getByRole('button', { name: 'Menu', exact: true })
-  const compact = width <= 800
+  const compact = width <= 1024
   const contact = nav.getByRole('link', { name: compact ? 'Contact' : 'Discuss a property', exact: true })
   const sectionLinks = [
     ['Property studies', '#work'], ['About', '#record'],
@@ -648,7 +648,7 @@ try {
     assert.equal(await page.locator('h1').textContent(), title)
     assert.equal(await page.title(), `${title} | Danilo Ojeda`)
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), `https://daniloojeda.com/${canonical}`)
-    const policyLogo = page.getByRole('link', { name: 'Danilo Ojeda, home' }).locator('img')
+    const policyLogo = page.getByRole('banner').getByRole('link', { name: 'Danilo Ojeda, home' }).locator('img')
     assert.equal(await policyLogo.getAttribute('src'), '/brand/danilo-ojeda-on-dark.svg')
     await policyLogo.evaluate(image => image.decode())
     if (route === 'privacy') await page.screenshot({ path: `${output}/charcoal-privacy-390.png` })

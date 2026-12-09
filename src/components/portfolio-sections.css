@@ -218,11 +218,9 @@
 .contact-direct { grid-area: direct; align-self: end; display: flex; align-items: center; flex-wrap: wrap; gap: 0 18px; }
 .contact-direct a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: 700 14px/1.4 var(--sans); }
 .site-footer { border-top: 1px solid var(--rule); }
-.footer-inner, .footer-inner > div, .site-footer nav { display: flex; align-items: center; flex-wrap: wrap; }
+.footer-inner, .site-footer nav { display: flex; align-items: center; flex-wrap: wrap; }
 .footer-inner { padding-block: 20px; justify-content: space-between; gap: 12px 24px; }
-.footer-inner > div { gap: 16px; }
 .site-footer .brand { width: 172px; }
-.footer-affiliation { font-size: 12px; color: var(--muted); border-left: 1px solid var(--rule); padding-left: 15px; }
 .site-footer nav { gap: 0 17px; }
 .site-footer nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: 12px; text-decoration: none; }
 .site-footer nav a:hover { text-decoration: underline; text-underline-offset: 4px; }

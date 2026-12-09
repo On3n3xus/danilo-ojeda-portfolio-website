@@ -3,6 +3,7 @@ import PropertyStudies from "./components/PropertyStudies";
 import AIWork from "./components/AIWork";
 import SkylineHero from "./components/SkylineHero";
 import PrimaryNavigation from "./components/PrimaryNavigation";
+import PortfolioBrand from "./components/PortfolioBrand";
 import BrokerageContact from "./components/BrokerageContact";
 import BrokerageOpportunities, { HomepageOpportunities } from "./components/BrokerageOpportunities";
 import { LegalPage } from "./LegalPage";
@@ -12,14 +13,6 @@ const portfolioPages = {
   "/opportunities": BrokerageOpportunities,
   "/ai-work": AIWork,
 };
-
-function Brand({ homeHref }: { homeHref: string }) {
-  return (
-    <a className="brand" href={homeHref} aria-label="Danilo Ojeda, home">
-      <img src="/brand/danilo-ojeda-on-dark.svg" alt="" width="272" height="60" />
-    </a>
-  );
-}
 
 function PortfolioPage({ path }: { path: keyof typeof portfolioPages }) {
   const PageContent = portfolioPages[path];
@@ -50,7 +43,7 @@ function PortfolioPage({ path }: { path: keyof typeof portfolioPages }) {
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="masthead">
         <div className="container masthead-inner">
-          <Brand homeHref={homeHref} />
+          <PortfolioBrand homeHref={homeHref} />
           <PrimaryNavigation currentPath={path} />
         </div>
       </header>
@@ -59,7 +52,7 @@ function PortfolioPage({ path }: { path: keyof typeof portfolioPages }) {
       </main>
       <footer className="site-footer">
         <div className="container footer-inner">
-          <div><Brand homeHref={homeHref} /><span className="footer-affiliation">WYN Group</span></div>
+          <PortfolioBrand homeHref={homeHref} />
           <nav id="social" className="social-links" aria-label="Social profiles">
             <a href="https://www.linkedin.com/in/daniloojeda/" rel="me">LinkedIn</a>
             <a href="https://www.facebook.com/dloojeda" rel="me">Facebook</a>

@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import PortfolioBrand from "./components/PortfolioBrand";
 import "./legal.css";
 
 type LegalPageKind = "privacy" | "terms";
@@ -146,6 +147,7 @@ const pageContent = {
 
 export function LegalPage({ kind }: { kind: LegalPageKind }) {
   const page = pageContent[kind];
+  const sectionLinks = page.sections.map(section => <a key={section.id} href={`#${section.id}`}>{section.title}</a>);
 
   useEffect(() => {
     const title = `${page.label} | Danilo Ojeda`;
@@ -183,9 +185,7 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
     <a className="policy-skip" href="#policy-content">Skip to content</a>
     <header className="policy-bar">
       <div className="policy-wrap policy-nav">
-        <a className="policy-brand" href="/" aria-label="Danilo Ojeda, home">
-          <img src="/brand/danilo-ojeda-on-dark.svg" alt="" width="272" height="60" />
-        </a>
+        <PortfolioBrand homeHref="/" />
         <a href="/" className="policy-back"><span aria-hidden="true">← </span>Back to portfolio</a>
       </div>
     </header>
@@ -199,10 +199,14 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
       </div>
       <div className="policy-wrap policy-columns">
         <aside className="policy-index">
-          <nav aria-label="On this page">
+          <nav className="policy-index-desktop" aria-label="On this page">
             <h2>On this page</h2>
-            {page.sections.map(section => <a key={section.id} href={`#${section.id}`}>{section.title}</a>)}
+            {sectionLinks}
           </nav>
+          <details className="policy-index-mobile">
+            <summary>On this page</summary>
+            <nav aria-label="On this page">{sectionLinks}</nav>
+          </details>
         </aside>
         <article className="policy-copy">
           {page.sections.map(section => <section key={section.id} id={section.id}>
@@ -214,7 +218,7 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
     </main>
     <footer className="policy-footer">
       <div className="policy-wrap">
-        <p>Danilo Ojeda <span>Commercial real estate at WYN Group</span></p>
+        <PortfolioBrand homeHref="/" />
         <nav aria-label="Footer">
           <a href="/privacy" aria-current={kind === "privacy" ? "page" : undefined}>Privacy</a>
           <a href="/terms" aria-current={kind === "terms" ? "page" : undefined}>Terms</a>

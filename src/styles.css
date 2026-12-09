@@ -55,6 +55,20 @@ img { display: block; max-width: 100%; }
 .masthead-inner { min-height: 76px; justify-content: space-between; gap: 24px; }
 .brand { width: clamp(178px, 19vw, 210px); min-height: 44px; flex: none; }
 .brand img { display: block; width: 100%; height: auto; }
+.brand-pair { display: flex; align-items: center; gap: 12px; flex: none; }
+.wyn-brand {
+  display: flex; align-items: center; justify-content: center; width: 122px; min-height: 44px;
+  flex: none; padding-left: 12px; border-left: 1px solid var(--rule);
+}
+.wyn-brand img { width: 100%; height: auto; }
+@media (max-width: 650px) {
+  .brand-pair { gap: 7px; }
+  .wyn-brand { width: 80px; padding-left: 7px; }
+}
+@media (max-width: 440px) {
+  .wyn-brand { width: 44px; }
+  .wyn-brand img { width: 29px; }
+}
 .masthead nav { gap: clamp(22px, 3.6vw, 58px); }
 .nav-sections { gap: clamp(20px, 3vw, 42px); }
 .nav-toggle, .contact-label-short { display: none; }
@@ -141,7 +155,7 @@ img { display: block; max-width: 100%; }
   .portrait-credit { display: none; }
   .practice-strip li { gap: 9px; padding-inline: 16px; }
 }
-@media (max-width: 800px), (pointer: coarse) and (max-width: 1024px) {
+@media (max-width: 1024px) {
   .masthead { position: sticky; top: 0; padding-top: env(safe-area-inset-top); box-shadow: 0 1px #36383b; }
   .masthead-inner { position: relative; min-height: 65px; }
   .portfolio :is(section, article, #asia-mall-access, #social, #main) { scroll-margin-top: calc(80px + env(safe-area-inset-top)); }
@@ -167,7 +181,7 @@ img { display: block; max-width: 100%; }
 @media (max-width: 650px) {
   .container { --page-inset: max(20px, env(safe-area-inset-left), env(safe-area-inset-right)); }
   .masthead-inner { gap: 8px; }
-  .masthead .brand { width: clamp(140px, 40vw, 184px); }
+  .masthead .brand { width: clamp(112px, 34vw, 184px); }
   .masthead nav { gap: 5px; }
   .hero { min-height: auto; }
   .hero-photo { opacity: .56; }
@@ -194,7 +208,11 @@ img { display: block; max-width: 100%; }
 }
 @media (max-width: 380px) {
   .container { --page-inset: max(16px, env(safe-area-inset-left), env(safe-area-inset-right)); }
-  .header-contact { padding-inline: 11px; }
+  .masthead-inner { gap: 5px; }
+  .masthead .brand { width: 108px; }
+  .masthead .brand-pair { gap: 5px; }
+  .masthead .nav-toggle { gap: 5px; padding-inline: 5px; }
+  .header-contact { padding-inline: 8px; }
   .header-contact .arrow { display: none; }
   .hero-deck { max-width: 65%; }
   .hero-actions { column-gap: 12px; }

@@ -14,7 +14,7 @@ export default function PrimaryNavigation({ currentPath }: { currentPath: string
 
   useEffect(() => {
     if (!open) return;
-    const breakpoint = window.matchMedia("(max-width: 800px), (pointer: coarse) and (max-width: 1024px)");
+    const breakpoint = window.matchMedia("(max-width: 1024px)");
     const close = () => setOpen(false);
     const closeOutside = (event: PointerEvent) => {
       if (event.target instanceof Node && !navRef.current?.contains(event.target)) close();
