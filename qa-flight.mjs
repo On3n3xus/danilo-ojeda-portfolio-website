@@ -433,71 +433,99 @@ async function checkHeroLayout(width) {
 }
 
 async function checkSiteAccess(width) {
-  const article = page.locator('#asia-mall')
-  const detail = article.locator('details#asia-mall-access')
-  const summary = detail.locator(':scope > summary')
-  const guide = article.locator('.access-guide')
-  const cover = article.locator('.access-cover')
-  const image = article.locator('.access-map')
-  const markers = article.locator('.access-marker')
-  const editorial = article.locator('.study-details')
-
-  assert.equal(await detail.getAttribute('open'), null)
-  assert.ok(await cover.isVisible())
-  assert.equal(await image.isVisible(), false)
-  assert.match(await summary.innerText(), /show site access/i)
-  assert.equal(await guide.isVisible(), false)
-  assert.equal(await article.locator('.access-marker:visible').count(), 0)
-
-  await summary.focus()
+  const link = page.locator('#asia-mall').getByRole('link', { name: 'Explore site access in 3D' })
+  await checkTouchTarget(link)
+  await link.focus()
   await page.keyboard.press('Enter')
-  await guide.waitFor({ state: 'visible' })
-  assert.ok(await image.isVisible())
-  assert.equal(await cover.isVisible(), false)
-  assert.equal(await image.getAttribute('src'), '/images/asia-mall-study.webp')
-  assert.match(await summary.innerText(), /hide site access/i)
-  assert.equal(await editorial.getAttribute('open'), null)
-  assert.equal(await markers.count(), 3)
-  assert.equal(await guide.locator('li:visible').count(), 3)
-  for (const [index, name] of ['Technology Drive driveway', 'Surface parking', 'Mall entrance'].entries()) {
-    const step = guide.getByRole('button', { name, exact: true })
-    await checkTouchTarget(step)
-    await step.click()
-    assert.equal(await step.getAttribute('aria-pressed'), 'true')
-    assert.equal(await markers.nth(index).getAttribute('data-active'), 'true')
-    assert.equal(await guide.locator('button[aria-pressed="true"]').count(), 1)
-  }
-  const notes = await guide.innerText()
-  for (const term of [/driveway/i, /parking/i, /entrance|storefront|frontage/i]) {
-    assert.match(notes, term)
-  }
+  await page.waitForURL(`${base}/#asia-mall-walkthrough`)
+  const walkthrough = page.getByRole('region', { name: 'Asia Mall site access' })
+  const views = walkthrough.getByRole('group', { name: 'Site view', exact: true })
+  const controls = walkthrough.getByRole('group', { name: '3D model controls' })
+  const stage = walkthrough.locator('.walk-stage')
+  const stops = walkthrough.getByRole('group', { name: 'Walking stops' })
+  assert.equal(await views.getByRole('button', { name: '3D site model' }).getAttribute('aria-pressed'), 'true')
 
-  await image.evaluate(element => element.decode())
-  await image.scrollIntoViewIfNeeded()
-  const bounds = await image.boundingBox()
-  const naturalRatio = await image.evaluate(element => element.naturalWidth / element.naturalHeight)
-  assert.ok(bounds && Math.abs(bounds.width / bounds.height - naturalRatio) < 0.01, 'The open aerial should display its full frame')
-  if (await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-    assert.equal(await article.locator('.access-overlay').evaluate(element => getComputedStyle(element).animationName), 'none')
+  for (const name of ['Technology Drive driveway', 'Surface parking', 'Mall entrance']) {
+    const stop = stops.getByRole('button', { name, exact: true })
+    await checkTouchTarget(stop)
+    await stop.click()
+    assert.equal(await stop.getAttribute('aria-pressed'), 'true')
+    assert.equal(await stage.getByRole('button', { name, exact: true }).getAttribute('aria-pressed'), 'true')
   }
-  for (const marker of await markers.all()) {
-    const pin = await marker.boundingBox()
-    assert.ok(pin && pin.x >= bounds.x && pin.x + pin.width <= bounds.x + bounds.width &&
-      pin.y >= bounds.y && pin.y + pin.height <= bounds.y + bounds.height,
-    'Site access marker falls outside the displayed aerial')
+  for (const [view, image] of [['Illustration', '/images/asia-mall-illustration.webp'], ['Overhead', '/images/asia-mall-study.webp']]) {
+    await views.getByRole('button', { name: view, exact: true }).click()
+    const flatImage = stage.locator('img')
+    assert.equal(await flatImage.getAttribute('src'), image)
+    await flatImage.evaluate(element => element.decode())
+    assert.equal(await stage.getByRole('button', { name: 'Mall entrance' }).getAttribute('aria-pressed'), 'true')
+    await stage.getByRole('button', { name: 'Surface parking' }).click()
+    assert.equal(await stops.getByRole('button', { name: 'Surface parking' }).getAttribute('aria-pressed'), 'true')
+    await stops.getByRole('button', { name: 'Mall entrance' }).click()
   }
+  await views.getByRole('button', { name: '3D site model' }).click()
+  const zoomIn = controls.getByRole('button', { name: 'Zoom in' })
+  for (const expected of ['125%', '150%', '175%', '200%']) {
+    await zoomIn.click()
+    assert.equal(await controls.locator('output').textContent(), expected)
+  }
+  assert.ok(await zoomIn.isDisabled())
+  const plane = stage.locator('.walk-plane')
+  const pan = controls.getByRole('button', { name: 'Pan', exact: true })
+  await pan.click()
+  const right = controls.getByRole('button', { name: 'Move model right' })
+  await right.focus()
+  await page.keyboard.press('Enter')
+  assert.ok(await plane.evaluate(el => parseFloat(el.style.getPropertyValue('--pan-x')) > 0))
+  await controls.getByRole('button', { name: 'Reset view' }).click()
+  assert.equal(await controls.locator('output').textContent(), '100%')
+  assert.ok(await controls.getByRole('button', { name: 'Zoom out' }).isDisabled())
+  assert.equal(await pan.getAttribute('aria-pressed'), 'false')
+  assert.equal(await plane.evaluate(el => el.style.getPropertyValue('--pan-x')), '0%')
   await checkWidth()
   if (width === 1440 || width === 390) {
-    await article.screenshot({ path: `${output}/asia-mall-access-${width}.png`, animations: 'disabled' })
+    await walkthrough.screenshot({ path: `${output}/asia-mall-access-${width}.png`, animations: 'disabled' })
+  }
+}
+
+async function checkSpanishPages() {
+  for (const width of [320, 1025, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(base + '/#asia-mall-walkthrough')
+    const menu = page.locator('.nav-toggle')
+    if (await menu.isVisible()) await menu.click()
+    await page.locator('header').getByRole('link', { name: 'Español' }).click()
+    await page.waitForURL(base + '/es#asia-mall-walkthrough')
+    assert.equal(await page.locator('html').getAttribute('lang'), 'es')
+    await page.getByRole('region', { name: 'Acceso a Asia Mall' }).waitFor()
+    assert.equal(await page.locator('#client-search').count(), 1)
+    assert.equal(await page.locator('#tenant-contact').count(), 1)
+    assert.equal(await page.getByRole('link', { name: 'Ver los requisitos' }).getAttribute('href'), '/es/opportunities#buyer-searches')
+    await page.evaluate(() => document.fonts.ready)
+    await checkWidth()
+    const brand = await page.locator('.masthead .brand-pair').boundingBox()
+    const nav = await page.locator('.masthead nav').boundingBox()
+    assert.ok(brand.x + brand.width <= nav.x + 1, 'Spanish navigation overlaps the logos at ' + width)
+    const order = await page.locator('main > section').evaluateAll(items => items.map(section => section.className))
+    assert.ok(order.indexOf('home-opportunities') < order.indexOf('studies-section'))
+    assert.ok(order.indexOf('studies-section') < order.indexOf('walkthrough'))
   }
 
-  await summary.focus()
-  await page.keyboard.press('Space')
-  await guide.waitFor({ state: 'hidden' })
-  assert.ok(await cover.isVisible())
-  assert.equal(await image.isVisible(), false)
-  assert.match(await summary.innerText(), /show site access/i)
-  assert.ok(await summary.evaluate(element => element === document.activeElement))
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const [route, heading] of [
+    ['/opportunities', /oportunidades/i], ['/ai-work', /IA/], ['/privacy', /privacidad/i], ['/terms', /uso/i],
+    ['/images/credits.html', /créditos/i],
+  ]) {
+    const response = await page.goto(base + '/es' + route)
+    assert.ok(response.ok(), 'Spanish route unavailable: ' + route)
+    assert.equal(await page.locator('html').getAttribute('lang'), 'es')
+    assert.match(await page.locator('h1').innerText(), heading)
+    const switchLink = page.locator('a[hreflang="en"]').last()
+    assert.equal(await switchLink.getAttribute('href'), route)
+    await checkWidth()
+  }
+  await page.goto(base + '/es/opportunities#matching-property-title')
+  await page.getByRole('form').getByLabel('Dirección de la propiedad').waitFor()
+  assert.equal(await page.locator('a.language-switch').first().getAttribute('href'), '/opportunities#matching-property-title')
 }
 
 try {
@@ -582,10 +610,10 @@ try {
     await article.locator('.study-notes').waitFor({ state: 'visible' })
   }
   await checkAsiaVillage()
-  assert.equal(await page.locator('#asia-mall-access').getAttribute('open'), null)
-  await page.goto(`${base}/#asia-mall-access`)
   await page.reload()
-  await page.locator('#asia-mall .access-guide').waitFor({ state: 'visible' })
+  await page.goto(`${base}/#asia-mall-access`)
+  await page.waitForURL(`${base}/#asia-mall-walkthrough`)
+  await page.getByRole('region', { name: 'Asia Mall site access' }).waitFor()
   assert.equal(await page.locator('#asia-mall .study-details').getAttribute('open'), null)
   await page.getByRole('link', { name: 'About', exact: true }).click()
   assert.equal(new URL(page.url()).hash, '#record')
@@ -635,7 +663,6 @@ try {
     await page.locator('#asia-mall .study-notes').waitFor({ state: 'visible' })
     await checkWidth()
     assert.ok(await page.locator('#asia-mall .study-notes').isVisible())
-    assert.equal(await page.locator('#asia-mall-access').getAttribute('open'), null)
   }
 
   await page.setViewportSize({ width: 390, height: 844 })
@@ -655,6 +682,7 @@ try {
     await checkWidth()
   }
 
+  await checkSpanishPages()
   assert.deepEqual(errors, [])
   console.log('Passed mobile and desktop navigation, standalone deals and AI pages, legacy links, landscape touch navigation, tablet layout, contact prompts, tap targets, hero motion, monochrome branding, property studies, AI walkthroughs, site access, and legal routes.')
 } finally {

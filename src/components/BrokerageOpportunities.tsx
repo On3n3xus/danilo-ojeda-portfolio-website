@@ -1,32 +1,54 @@
 import { track } from "@vercel/analytics";
 import { useState, type FormEvent } from "react";
+import { pageHref, type Language } from "../language";
 import { inquiryEmail } from "../data/brokerageContact";
-import { clientSearches, currentDeals } from "../data/brokerageOpportunities";
+import { getClientSearches, getCurrentDeals } from "../data/brokerageOpportunities";
 
-const availabilityEmail = inquiryEmail("WYN Group deal availability", [
-  "Offering or type of property I’m interested in:", "My question:", "My timing:",
-]);
+type LanguageProps = { lang?: Language };
+
 const searchGroups = [
   {
     kind: "buyer",
-    title: "Buyer searches",
-    invitation: "Have a property for sale? Send the address, asking price, and size so I can check it against my buyers’ criteria.",
-    action: "Send a property for sale",
-    subject: "Property for a buyer",
-    prompts: ["Property address or listing link:", "Asking price:", "Building or lot square footage:", "Current occupancy:", "When it’s available:"],
+    en: {
+      title: "Buyer searches",
+      invitation: "Have a property for sale? Send the address, asking price, and size so I can check it against my buyers’ criteria.",
+      action: "Send a property for sale",
+      subject: "Property for a buyer",
+      prompts: ["Property address or listing link:", "Asking price:", "Building or lot square footage:", "Current occupancy:", "When it’s available:"],
+    },
+    es: {
+      title: "Búsquedas de compradores",
+      invitation: "¿Tienes una propiedad en venta? Envíame la dirección, el precio y la superficie para ver si cumple con lo que buscan mis compradores.",
+      action: "Proponer un inmueble en venta",
+      subject: "Inmueble para un comprador",
+      prompts: ["Dirección o enlace al anuncio:", "Precio solicitado:", "Superficie del edificio o terreno en pies cuadrados:", "Ocupación actual:", "Fecha de disponibilidad:"],
+    },
   },
   {
     kind: "tenant",
-    title: "Tenant searches",
-    invitation: "Have space for lease? Send the floor plan, rent, and availability so I can see which uses the space could accommodate.",
-    action: "Send a space for lease",
-    subject: "Space for a tenant",
-    prompts: ["Space address or listing link:", "Available square footage:", "Asking rent and expenses:", "Available date:"],
+    en: {
+      title: "Tenant searches",
+      invitation: "Have space for lease? Send the floor plan, rent, and availability so I can see which uses the space could accommodate.",
+      action: "Send a space for lease",
+      subject: "Space for a tenant",
+      prompts: ["Space address or listing link:", "Available square footage:", "Asking rent and expenses:", "Available date:"],
+    },
+    es: {
+      title: "Búsquedas de inquilinos",
+      invitation: "¿Tienes un espacio en alquiler? Envíame el plano, la renta y la disponibilidad para ver qué usos admite el local.",
+      action: "Proponer un espacio en alquiler",
+      subject: "Espacio para un inquilino",
+      prompts: ["Dirección o enlace al anuncio:", "Superficie disponible en pies cuadrados:", "Renta solicitada y gastos:", "Fecha de disponibilidad:"],
+    },
   },
 ] as const;
 
-export function HomepageOpportunities() {
-  const deal = currentDeals.find((item) => item.category === "Property for sale") ?? currentDeals[0];
+export function HomepageOpportunities({ lang = "en" }: LanguageProps) {
+  const es = lang === "es";
+  const href = pageHref("/opportunities", lang);
+  const currentDeals = getCurrentDeals(lang);
+  const clientSearches = getClientSearches(lang);
+  const deal = currentDeals.find((item) => item.kind === "property") ?? currentDeals[0];
   const search = clientSearches.find((item) => item.kind === "buyer") ?? clientSearches[0];
   if (!deal && !search) return null;
 
@@ -34,26 +56,27 @@ export function HomepageOpportunities() {
     <section className="home-opportunities" aria-labelledby="home-opportunities-title">
       <div className="container">
         <div className="section-intro">
-          <h2 id="home-opportunities-title">Deals &amp; client searches</h2>
-          <a className="text-link" href="/opportunities">View all deals and searches <span className="arrow northeast" aria-hidden="true" /></a>
+          <h2 id="home-opportunities-title">{es ? "Oportunidades y búsquedas" : "Deals & client searches"}</h2>
+          <a className="text-link" href={href}>{es ? "Ver todas las oportunidades y búsquedas" : "View all deals and searches"} <span className="arrow northeast" aria-hidden="true" /></a>
         </div>
         <div className="deal-grid">
           {deal && (
             <article className="deal-card">
-              <p className="deal-category">Current WYN deal</p>
+              <p className="deal-category">{es ? "En venta con WYN" : "Current WYN deal"}</p>
               <h3>{deal.title}</h3>
               <p className="opportunity-area">{deal.area}</p>
               <p>{deal.terms}</p>
-              <a className="text-link" href="/opportunities#available-properties">See current deals <span className="arrow northeast" aria-hidden="true" /></a>
+              <a className="text-link" href={href + "#available-properties"}>{es ? "Ver las oportunidades actuales" : "See current deals"} <span className="arrow northeast" aria-hidden="true" /></a>
             </article>
           )}
           {search && (
-            <article className="deal-card">
-              <p className="deal-category">{search.kind === "buyer" ? "Buyer search" : "Tenant search"}</p>
+            <article className="deal-card" id="client-search">
+              <p className="deal-category">{search.kind === "buyer" ? (es ? "Búsqueda de comprador" : "Buyer search") : (es ? "Búsqueda de inquilino" : "Tenant search")}</p>
               <h3>{search.title}</h3>
               <p className="opportunity-area">{search.area}</p>
               {search.size && <p>{search.size}{search.budget && ` · ${search.budget}`}</p>}
-              <a className="text-link" href={`/opportunities#${search.kind}-searches`}>See search criteria <span className="arrow northeast" aria-hidden="true" /></a>
+              <a className="text-link" href={`${href}#${search.kind}-searches`}>{es ? "Ver los requisitos" : "See search criteria"} <span className="arrow northeast" aria-hidden="true" /></a>
+              <a className="text-link" href={href + "#matching-property-title"}>{es ? "Proponer una propiedad" : "Submit a matching property"} <span className="arrow northeast" aria-hidden="true" /></a>
             </article>
           )}
         </div>
@@ -63,13 +86,14 @@ export function HomepageOpportunities() {
 }
 
 const propertyFields = [
-  { name: "address", label: "Property address", maxLength: 200 },
-  { name: "size", label: "Square footage", maxLength: 40 },
-  { name: "price", label: "Asking price", maxLength: 80 },
-  { name: "occupancy", label: "Current occupancy", maxLength: 160 },
+  { name: "address", en: "Property address", es: "Dirección de la propiedad", maxLength: 200 },
+  { name: "size", en: "Square footage", es: "Superficie en pies cuadrados", maxLength: 40 },
+  { name: "price", en: "Asking price", es: "Precio solicitado", maxLength: 80 },
+  { name: "occupancy", en: "Current occupancy", es: "Ocupación actual", maxLength: 160 },
 ] as const;
 
-function MatchingPropertyForm() {
+function MatchingPropertyForm({ lang = "en" }: LanguageProps) {
+  const es = lang === "es";
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [fallback, setFallback] = useState("");
 
@@ -89,11 +113,11 @@ function MatchingPropertyForm() {
       form.reset();
       setStatus("sent");
     } catch {
-      setFallback(inquiryEmail("Matching property submission", [
-        ...propertyFields.map(({ name, label }) => `${label}: ${body[name]}`),
-        `Reply email: ${body.email}`,
-        `Notes: ${body.notes}`,
-      ]));
+      setFallback(inquiryEmail(es ? "Propuesta de inmueble para un cliente" : "Matching property submission", [
+        ...propertyFields.map(field => `${field[lang]}: ${body[field.name]}`),
+        `${es ? "Correo de contacto" : "Reply email"}: ${body.email}`,
+        `${es ? "Notas" : "Notes"}: ${body.notes}`,
+      ], lang));
       setStatus("error");
       return;
     }
@@ -102,41 +126,44 @@ function MatchingPropertyForm() {
 
   return (
     <form className="matching-property" aria-labelledby="matching-property-title" aria-busy={status === "sending"} onSubmit={submitProperty}>
-      <h3 id="matching-property-title">Submit a matching property</h3>
-      <p>Share a property that fits a client search. Your details go directly to Danilo’s WYN Group inbox.</p>
+      <h3 id="matching-property-title">{es ? "Propón una propiedad" : "Submit a matching property"}</h3>
+      <p>{es ? "Comparte un inmueble que cumpla los requisitos de un cliente. Los datos se envían directamente al correo de Danilo en WYN Group." : "Share a property that fits a client search. Your details go directly to Danilo’s WYN Group inbox."}</p>
       <fieldset className="matching-property-fields" disabled={status === "sending"} onChange={() => setStatus("idle")}>
-        {propertyFields.map(({ name, label, maxLength }) => (
-          <label key={name}>
-            {label}
-            <input name={name} maxLength={maxLength} pattern={String.raw`.*\S.*`} required />
+        {propertyFields.map(field => (
+          <label key={field.name}>
+            {field[lang]}
+            <input name={field.name} maxLength={field.maxLength} pattern={String.raw`.*\S.*`} required />
           </label>
         ))}
-        <label>Reply email<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
-        <label hidden>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
-        <label className="matching-property-notes">Notes (optional)<textarea name="notes" rows={4} maxLength={2000} /></label>
+        <label>{es ? "Correo de contacto" : "Reply email"}<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
+        <label hidden>{es ? "Sitio web" : "Website"}<input name="website" tabIndex={-1} autoComplete="off" /></label>
+        <label className="matching-property-notes">{es ? "Notas (opcional)" : "Notes (optional)"}<textarea name="notes" rows={4} maxLength={2000} /></label>
       </fieldset>
-      <button type="submit" disabled={status === "sending"}>{status === "sending" ? "Sending…" : "Send property details"}</button>
-      {status === "sent" && <p role="status">Thanks. Your property details were submitted.</p>}
-      {status === "error" && <p role="alert">Your submission could not be confirmed. Your details are still here. Please try again or <a href={fallback}>open a prefilled email to Danilo</a>.</p>}
+      <button type="submit" disabled={status === "sending"}>{status === "sending" ? (es ? "Enviando…" : "Sending…") : (es ? "Enviar los datos de la propiedad" : "Send property details")}</button>
+      {status === "sent" && <p role="status">{es ? "Gracias. Se enviaron los datos de tu propiedad." : "Thanks. Your property details were submitted."}</p>}
+      {status === "error" && <p role="alert">{es ? "No se pudo confirmar el envío. Tus datos siguen en el formulario. Inténtalo de nuevo o " : "Your submission could not be confirmed. Your details are still here. Please try again or "}<a href={fallback}>{es ? "abre un correo para Danilo con los datos ya incluidos" : "open a prefilled email to Danilo"}</a>.</p>}
     </form>
   );
 }
 
-function ClientSearches() {
+function ClientSearches({ lang = "en" }: LanguageProps) {
+  const es = lang === "es";
+  const clientSearches = getClientSearches(lang);
   return (
     <section className="client-searches" id="client-searches" aria-labelledby="client-searches-title">
-      <h2 id="client-searches-title">Buyer &amp; tenant searches</h2>
-      <p>I look at Twin Cities retail and industrial properties, neighborhood shopping centers, and redevelopment sites. I also welcome spaces suited to restaurants, daycare, or nonprofits.</p>
+      <h2 id="client-searches-title">{es ? "Qué buscan compradores e inquilinos" : "Buyer & tenant searches"}</h2>
+      <p>{es ? "Evalúo inmuebles comerciales e industriales, centros comerciales de barrio y sitios para reurbanización en las Ciudades Gemelas. También considero espacios para restaurantes, guarderías y organizaciones sin fines de lucro." : "I look at Twin Cities retail and industrial properties, neighborhood shopping centers, and redevelopment sites. I also welcome spaces suited to restaurants, daycare, or nonprofits."}</p>
       <div className="search-groups">
-        {searchGroups.map((group) => {
-          const searches = clientSearches.filter((search) => search.kind === group.kind);
+        {searchGroups.map(({ kind, ...copy }) => {
+          const group = copy[lang];
+          const searches = clientSearches.filter((search) => search.kind === kind);
           return (
-            <section key={group.kind} id={`${group.kind}-searches`} aria-labelledby={`${group.kind}-searches-title`}>
-              <h3 id={`${group.kind}-searches-title`}>{group.title}</h3>
+            <section key={kind} id={`${kind}-searches`} aria-labelledby={`${kind}-searches-title`}>
+              <h3 id={`${kind}-searches-title`}>{group.title}</h3>
               {searches.length === 0 ? (
                 <>
                   <p>{group.invitation}</p>
-                  <a className="text-link" href={inquiryEmail(group.subject, group.prompts)}>
+                  <a className="text-link" href={inquiryEmail(group.subject, group.prompts, lang)}>
                     {group.action} <span className="arrow northeast" aria-hidden="true" />
                   </a>
                 </>
@@ -148,12 +175,12 @@ function ClientSearches() {
                       <p className="opportunity-area">{search.area}</p>
                       <p>{search.description}</p>
                       <dl>
-                        {Object.entries({ Size: search.size, Budget: search.budget, Timing: search.timing })
-                          .filter(([, value]) => value)
-                          .map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                        {search.size && <div><dt>{es ? "Superficie" : "Size"}</dt><dd>{search.size}</dd></div>}
+                        {search.budget && <div><dt>{es ? "Presupuesto" : "Budget"}</dt><dd>{search.budget}</dd></div>}
+                        {search.timing && <div><dt>{es ? "Plazo" : "Timing"}</dt><dd>{search.timing}</dd></div>}
                       </dl>
-                      <a className="text-link" href={inquiryEmail(`${group.subject}: ${search.title} (${search.area})`, group.prompts)}>
-                        {group.action}<span className="sr-only"> for {search.title} in {search.area}</span>
+                      <a className="text-link" href={inquiryEmail(`${group.subject}: ${search.title} (${search.area})`, group.prompts, lang)}>
+                        {group.action}<span className="sr-only"> {es ? "para" : "for"} {search.title} {es ? "en" : "in"} {search.area}</span>
                         <span className="arrow northeast" aria-hidden="true" />
                       </a>
                     </li>
@@ -164,12 +191,16 @@ function ClientSearches() {
           );
         })}
       </div>
-      <MatchingPropertyForm />
+      <MatchingPropertyForm lang={lang} />
     </section>
   );
 }
 
-export default function BrokerageOpportunities() {
+export default function BrokerageOpportunities({ lang = "en" }: LanguageProps) {
+  const es = lang === "es";
+  const availabilityEmail = es
+    ? inquiryEmail("Disponibilidad de oportunidades con WYN Group", ["Anuncio o tipo de propiedad que me interesa:", "Mi pregunta:", "Mi plazo:"], lang)
+    : inquiryEmail("WYN Group deal availability", ["Offering or type of property I’m interested in:", "My question:", "My timing:"]);
   return (
     <>
       <header className="opportunity-hero">
@@ -178,18 +209,18 @@ export default function BrokerageOpportunities() {
           <img src="/images/twin-cities-hero.webp" alt="" width="2080" height="920" />
         </picture>
         <div className="container">
-          <p className="hero-byline"><span aria-hidden="true" />Twin Cities, Minnesota</p>
-          <h1 id="opportunities-title">Deals &amp; <span>client searches</span></h1>
+          <p className="hero-byline"><span aria-hidden="true" />{es ? "Ciudades Gemelas, Minnesota" : "Twin Cities, Minnesota"}</p>
+          <h1 id="opportunities-title">{es ? "Oportunidades y " : "Deals & "}<span>{es ? "búsquedas" : "client searches"}</span></h1>
         </div>
       </header>
       <div className="container opportunity-content">
         <section id="available-properties" aria-labelledby="available-properties-title">
           <div className="deals-intro">
-            <h2 id="available-properties-title">Current WYN deals</h2>
-            <a className="text-link" href={availabilityEmail}>Ask about availability <span className="arrow northeast" aria-hidden="true" /></a>
+            <h2 id="available-properties-title">{es ? "En venta con WYN" : "Current WYN deals"}</h2>
+            <a className="text-link" href={availabilityEmail}>{es ? "Consultar disponibilidad" : "Ask about availability"} <span className="arrow northeast" aria-hidden="true" /></a>
           </div>
           <div className="deal-grid">
-            {currentDeals.map((deal) => (
+            {getCurrentDeals(lang).map((deal) => (
               <article className="deal-card" key={deal.url}>
                 <p className="deal-category">{deal.category}</p>
                 <h3>{deal.title}</h3>
@@ -197,16 +228,16 @@ export default function BrokerageOpportunities() {
                 <p>{deal.description}</p>
                 <p className="deal-terms">{deal.terms}</p>
                 <div className="deal-contact">
-                  <p>WYN contact · {deal.contact}</p>
+                  <p>{es ? "Contacto en WYN" : "WYN contact"} · {deal.contact}</p>
                   <a className="text-link" href={deal.url}>
-                    View WYN offering<span className="sr-only"> for {deal.title}</span> <span className="arrow northeast" aria-hidden="true" />
+                    {es ? "Ver el anuncio de WYN" : "View WYN offering"}<span className="sr-only"> {es ? "para" : "for"} {deal.title}</span> <span className="arrow northeast" aria-hidden="true" />
                   </a>
                 </div>
               </article>
             ))}
           </div>
         </section>
-        <ClientSearches />
+        <ClientSearches lang={lang} />
       </div>
     </>
   );

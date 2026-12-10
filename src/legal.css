@@ -18,7 +18,9 @@
 .policy-shell .policy-bar { border-bottom: 1px solid var(--policy-line); }
 .policy-shell .policy-nav,
 .policy-shell .policy-footer .policy-wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.policy-shell .policy-nav { min-height: 76px; }
+.policy-shell .policy-nav { min-height: 76px; flex-wrap: wrap; }
+.policy-shell .policy-actions { display: flex; align-items: center; flex-wrap: wrap; column-gap: clamp(12px, 2vw, 24px); }
+.policy-shell .policy-actions .language-switch { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
 .policy-shell .brand { width: 180px; }
 .policy-shell .wyn-brand { border-color: var(--policy-line); }
 .policy-shell .policy-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: .875rem; font-weight: 700; text-decoration: none; }
@@ -51,7 +53,7 @@
 
 @media (max-width: 700px) {
   .policy-shell .brand { width: clamp(112px, 34vw, 160px); }
-  .policy-shell .policy-nav { min-height: 64px; gap: 12px; }
+  .policy-shell .policy-nav { min-height: 64px; padding-block: 6px; gap: 0 12px; }
   .policy-shell .policy-back { font-size: .8rem; }
   .policy-shell .policy-columns { display: block; }
   .policy-shell .policy-index { position: static; margin-bottom: 12px; }

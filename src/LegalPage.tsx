@@ -1,5 +1,8 @@
 import { useEffect, type ReactNode } from "react";
 import PortfolioBrand from "./components/PortfolioBrand";
+import LanguageSwitch from "./components/LanguageSwitch";
+import { pageHref, type Language } from "./language";
+import { legalSpanish } from "./data/legalSpanish";
 import "./legal.css";
 
 type LegalPageKind = "privacy" | "terms";
@@ -17,7 +20,7 @@ const privacySections: LegalSection[] = [
   {
     id: "scope",
     title: "Scope",
-    content: <p>This policy explains how Danilo Ojeda handles information when you visit daniloojeda.com or use its email and phone links to get in touch about commercial real estate.</p>,
+    content: <p>This policy explains how Danilo Ojeda handles information when you visit daniloojeda.com, submit a matching property, or contact him by email or phone about commercial real estate.</p>,
   },
   {
     id: "information",
@@ -25,22 +28,29 @@ const privacySections: LegalSection[] = [
     content: <>
       <h3>When you visit</h3>
       <p>Hosting and security services may process your IP address, browser and device details, requested pages, referring page, request times, and error information.</p>
-      <p>Vercel Web Analytics measures site visits and counts successful property submissions. The submission event contains no form field values.</p>
       <h3>When you contact Danilo</h3>
-      <p>The matching property form collects your reply email and the property details and notes you submit. Vercel processes the form request and Resend delivers the submission by email to Danilo’s WYN Group inbox.</p>
-      <p>Email links open a draft in your email app. If you send the message, your email address, message, attachments, and email delivery information reach Danilo’s WYN Group inbox. A phone link opens your phone app. If you place a call, your carrier may share your number and call details with the recipient.</p>
+      <p>The matching property form asks for the property address, square footage, asking price, current occupancy, and your reply email. You can also include optional notes. When you select Send property details, the site sends those entries to a Vercel function, which uses Resend to email them to {emailLink}. Your email is included so Danilo can reply.</p>
+      <p>If the site cannot confirm a submission, it keeps the entries on screen and offers to open a prefilled email. That option opens a draft in your email app for you to review and send. Other email and phone links open your email or phone app.</p>
+    </>,
+  },
+  {
+    id: "analytics",
+    title: "Website analytics",
+    content: <>
+      <p>Vercel Web Analytics helps Danilo understand which pages people visit and how they find the site. It may collect the page URL, referrer, time of visit, browser and device details, and approximate location. Vercel describes its visitor measurement as using a short-lived identifier without third-party cookies.</p>
+      <p>The site reports a successful property submission event after the email service accepts the request. The event carries no form field values. Failed attempts and emails sent through the fallback do not trigger this event. See <a href="https://vercel.com/docs/analytics/privacy-policy">Vercel’s analytics privacy documentation</a> for details.</p>
     </>,
   },
   {
     id: "uses",
     title: "How information is used",
-    content: <p>Information is used to deliver and secure the website, troubleshoot errors, respond to the inquiry you send, and meet applicable legal obligations.</p>,
+    content: <p>Danilo uses inquiry details to review the property against client search criteria and follow up as needed. Site and analytics data help operate and secure the website, troubleshoot errors, and understand which pages and features visitors use.</p>,
   },
   {
     id: "providers",
     title: "Service providers and external links",
     content: <>
-      <p>Vercel hosts the website and handles the request data needed to deliver pages and assets. Your email or phone provider and the recipient’s providers handle messages and calls you choose to make.</p>
+      <p>Vercel hosts the site and processes form requests and analytics. Resend handles direct form email delivery. Your email or phone provider and the recipient’s providers handle messages and calls you choose to make.</p>
       <p>If you follow a property source, photo credit, WYN Group, or social profile link, that website receives your visit. Its own privacy policy governs information you provide there.</p>
     </>,
   },
@@ -52,7 +62,7 @@ const privacySections: LegalSection[] = [
   {
     id: "retention",
     title: "Retention and security",
-    content: <p>Information is retained for the time reasonably needed to address your request, resolve disputes, maintain site security, and meet legal obligations. Providers may apply separate retention periods. Please keep confidential documents and sensitive personal information out of introductory emails.</p>,
+    content: <p>Property submissions may be retained as email correspondence for the time reasonably needed to respond, follow up, resolve disputes, and meet applicable obligations. Service providers may apply separate retention periods. Keep confidential documents and sensitive personal information out of the form and introductory emails.</p>,
   },
   {
     id: "choices",
@@ -98,7 +108,10 @@ const termsSections: LegalSection[] = [
   {
     id: "submissions",
     title: "Messages and submissions",
-    content: <p>You are responsible for having permission to share materials you send. Keep confidential third-party information, credentials, and regulated personal data out of introductory correspondence. You retain ownership of the materials you provide.</p>,
+    content: <>
+      <p>Use the matching property form to suggest a property for a client search. Provide accurate information you have permission to share. Keep confidential third-party information, credentials, and sensitive personal information out of the form and any follow-up email. You retain ownership of the materials you provide.</p>
+      <p>A submission confirmation means the email service accepted the request for delivery. Submitting a property is an invitation for Danilo to review it and follow up as appropriate. It does not create a brokerage relationship or commit either party to a transaction. If the form cannot confirm delivery, you can use the prefilled email option to contact Danilo directly.</p>
+    </>,
   },
   {
     id: "third-parties",
@@ -145,13 +158,16 @@ const pageContent = {
   },
 };
 
-export function LegalPage({ kind }: { kind: LegalPageKind }) {
-  const page = pageContent[kind];
+export function LegalPage({ kind, lang = "en" }: { kind: LegalPageKind; lang?: Language }) {
+  const es = lang === "es";
+  const page = (es ? legalSpanish : pageContent)[kind];
+  const home = pageHref("/", lang);
+  const indexTitle = es ? "En esta página" : "On this page";
   const sectionLinks = page.sections.map(section => <a key={section.id} href={`#${section.id}`}>{section.title}</a>);
 
   useEffect(() => {
     const title = `${page.label} | Danilo Ojeda`;
-    const url = `https://daniloojeda.com/${kind}`;
+    const url = `https://daniloojeda.com${pageHref("/" + kind, lang)}`;
     const tags = [
       ['meta[name="description"]', page.summary],
       ['meta[property="og:title"]', title],
@@ -166,6 +182,13 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
       if (element) element.content = content;
       return { element, previous };
     });
+    const alternateLinks = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]')).map(element => {
+      const previous = element.href;
+      if (element.hreflang === "en" || element.hreflang === "es") {
+        element.href = "https://daniloojeda.com" + pageHref("/" + kind, element.hreflang);
+      }
+      return { element, previous };
+    });
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     const previousCanonical = canonical?.href;
     const previousTitle = document.title;
@@ -174,19 +197,20 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
 
     return () => {
       document.title = previousTitle;
+      alternateLinks.forEach(({ element, previous }) => { element.href = previous; });
       if (canonical && previousCanonical) canonical.href = previousCanonical;
       previousTags.forEach(({ element, previous }) => {
         if (element && previous !== undefined) element.content = previous;
       });
     };
-  }, [kind, page.label, page.summary]);
+  }, [kind, page.label, page.summary, lang]);
 
   return <div className="policy-shell">
-    <a className="policy-skip" href="#policy-content">Skip to content</a>
+    <a className="policy-skip" href="#policy-content">{es ? "Saltar al contenido" : "Skip to content"}</a>
     <header className="policy-bar">
       <div className="policy-wrap policy-nav">
-        <PortfolioBrand homeHref="/" />
-        <a href="/" className="policy-back"><span aria-hidden="true">← </span>Back to portfolio</a>
+        <PortfolioBrand homeHref={home} lang={lang} />
+        <div className="policy-actions"><LanguageSwitch lang={lang} path={`/${kind}`} /><a href={home} className="policy-back"><span aria-hidden="true">← </span>{es ? "Volver al portafolio" : "Back to portfolio"}</a></div>
       </div>
     </header>
     <main id="policy-content" tabIndex={-1}>
@@ -194,18 +218,18 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
         <div className="policy-wrap">
           <h1>{page.label}</h1>
           <p>{page.summary}</p>
-          <time dateTime="2026-12-08">Effective December 8, 2026</time>
+          <time dateTime="2026-12-09">{es ? "Última actualización: 9 de diciembre de 2026" : "Last updated December 9, 2026"}</time>
         </div>
       </div>
       <div className="policy-wrap policy-columns">
         <aside className="policy-index">
-          <nav className="policy-index-desktop" aria-label="On this page">
-            <h2>On this page</h2>
+          <nav className="policy-index-desktop" aria-label={indexTitle}>
+            <h2>{indexTitle}</h2>
             {sectionLinks}
           </nav>
           <details className="policy-index-mobile">
-            <summary>On this page</summary>
-            <nav aria-label="On this page">{sectionLinks}</nav>
+            <summary>{indexTitle}</summary>
+            <nav aria-label={indexTitle}>{sectionLinks}</nav>
           </details>
         </aside>
         <article className="policy-copy">
@@ -218,11 +242,11 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
     </main>
     <footer className="policy-footer">
       <div className="policy-wrap">
-        <PortfolioBrand homeHref="/" />
-        <nav aria-label="Footer">
-          <a href="/privacy" aria-current={kind === "privacy" ? "page" : undefined}>Privacy</a>
-          <a href="/terms" aria-current={kind === "terms" ? "page" : undefined}>Terms</a>
-          <a href={`mailto:${contactEmail}`}>Contact</a>
+        <PortfolioBrand homeHref={home} lang={lang} />
+        <nav aria-label={es ? "Pie de página" : "Footer"}>
+          <a href={pageHref("/privacy", lang)} aria-current={kind === "privacy" ? "page" : undefined}>{es ? "Privacidad" : "Privacy"}</a>
+          <a href={pageHref("/terms", lang)} aria-current={kind === "terms" ? "page" : undefined}>{es ? "Condiciones" : "Terms"}</a>
+          <a href={`mailto:${contactEmail}`}>{es ? "Contacto" : "Contact"}</a>
         </nav>
       </div>
     </footer>

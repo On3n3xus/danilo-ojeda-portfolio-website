@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import LanguageSwitch from "./LanguageSwitch";
+import { pageHref, type Language } from "../language";
 
 const sections = [
-  { href: "/opportunities", label: "Deals & searches" },
-  { href: "#work", label: "Property studies" },
-  { href: "#record", label: "About" },
-  { href: "/ai-work", label: "AI work" },
+  { href: "/opportunities", en: "Deals & searches", es: "Oportunidades y búsquedas" },
+  { href: "#work", en: "Property studies", es: "Estudios de propiedades" },
+  { href: "#record", en: "About", es: "Sobre mí" },
+  { href: "/ai-work", en: "AI work", es: "Proyectos de IA" },
 ];
 
-export default function PrimaryNavigation({ currentPath }: { currentPath: string }) {
+export default function PrimaryNavigation({ currentPath, lang }: { currentPath: string; lang: Language }) {
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -49,7 +51,7 @@ export default function PrimaryNavigation({ currentPath }: { currentPath: string
   }
 
   return (
-    <nav ref={navRef} aria-label="Primary navigation" onBlur={(event) => {
+    <nav ref={navRef} aria-label={lang === "es" ? "Navegación principal" : "Primary navigation"} onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
       <button
@@ -60,21 +62,22 @@ export default function PrimaryNavigation({ currentPath }: { currentPath: string
         aria-controls="primary-sections"
         onClick={() => setOpen(!open)}
       >
-        Menu <span className="nav-chevron" aria-hidden="true" />
+        {lang === "es" ? "Menú" : "Menu"} <span className="nav-chevron" aria-hidden="true" />
       </button>
       <div id="primary-sections" className="nav-sections" data-open={open}>
-        {sections.map(({ href, label }) => (
+        {sections.map(({ href, ...labels }) => (
           <a
             key={href}
-            href={currentPath !== "/" && href.startsWith("#") ? "/" + href : href}
+            href={href.startsWith("#") ? (currentPath === "/" ? href : pageHref("/", lang) + href) : pageHref(href, lang)}
             aria-current={href === currentPath ? "page" : undefined}
             onClick={followLink}
-          >{label}</a>
+          >{labels[lang]}</a>
         ))}
+        <LanguageSwitch path={currentPath} lang={lang} />
       </div>
-      <a className="header-contact" href={currentPath === "/" ? "#contact" : "/#contact"} onClick={followLink}>
-        <span className="contact-label-full">Discuss a property</span>
-        <span className="contact-label-short">Contact</span>
+      <a className="header-contact" href={currentPath === "/" ? "#contact" : pageHref("/", lang) + "#contact"} onClick={followLink}>
+        <span className="contact-label-full">{lang === "es" ? "Hablemos de tu propiedad" : "Discuss a property"}</span>
+        <span className="contact-label-short">{lang === "es" ? "Contacto" : "Contact"}</span>
         <span className="arrow northeast" aria-hidden="true" />
       </a>
     </nav>

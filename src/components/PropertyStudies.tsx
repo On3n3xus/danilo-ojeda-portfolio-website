@@ -1,5 +1,5 @@
-import AsiaMallAccess from "./AsiaMallAccess";
-import { inquiryEmail, ownerInquiry, tenantInquiry } from "../data/brokerageContact";
+import { inquiryEmail, ownerInquiry, ownerInquiryEs, tenantInquiry, tenantInquiryEs } from "../data/brokerageContact";
+import type { Language } from "../language";
 
 const studies = [
   {
@@ -11,11 +11,11 @@ const studies = [
     imageAlt: "Burnsville Center’s north entrance tower and the parking lot leading to Entrance 4, seen from above",
     earthView: "https://earth.google.com/web/@44.74458,-93.28769,308a,340d,35y,180h,62t,0r",
     takeaway: "Start with the income the mall earns today. Future value depends on which parcels an owner controls and when work can begin.",
-    context: <>
-      WYN Group and its partners acquired the main mall and much of its parking in 2023. Several anchor properties had separate owners. The city’s plan covers a broader stretch of County Road 42 and envisions a mix of housing, retail, and public space.{" "}
-      <a href="https://www.wyngroup.com/projects/burnsville-center-redevelopment">WYN project brief</a>
-      {" · "}<a href="https://www.burnsvillemn.gov/1978/Burnsville-Center-Village-Redevelopment">City redevelopment plan</a>
-    </>,
+    context: "WYN Group and its partners acquired the main mall and much of its parking in 2023. Several anchor properties had separate owners. The city’s plan covers a broader stretch of County Road 42 and envisions a mix of housing, retail, and public space.",
+    sources: [
+      { href: "https://www.wyngroup.com/projects/burnsville-center-redevelopment", en: "WYN project brief", es: "Descripción del proyecto de WYN" },
+      { href: "https://www.burnsvillemn.gov/1978/Burnsville-Center-Village-Redevelopment", en: "City redevelopment plan", es: "Plan municipal de reurbanización" },
+    ],
     approach: "I’d start by estimating what the mall earns under existing leases. Then I’d map which parcels an owner controls and test what happens to cash flow if a construction phase starts a year late.",
     diligence: [
       "Check the rent roll against collections, lease expirations, and operating expenses.",
@@ -24,6 +24,20 @@ const studies = [
     ],
     contact: "Discuss an investment property",
     email: ownerInquiry,
+    es: {
+      audience: "Propietarios e inversionistas",
+      imageAlt: "Vista aérea de la torre del acceso norte de Burnsville Center y del estacionamiento que lleva a la entrada 4",
+      takeaway: "Partiría de los ingresos actuales del centro comercial. Su valor futuro depende de qué parcelas controla el propietario y de cuándo puede empezar la obra.",
+      context: "En 2023, WYN Group y sus socios adquirieron el edificio principal del centro comercial y gran parte del estacionamiento. Varias tiendas ancla pertenecían a otros propietarios. El plan municipal abarca un tramo más amplio de County Road 42 y contempla viviendas, comercios y espacios públicos.",
+      approach: "Primero estimaría los ingresos del centro con los contratos de alquiler vigentes. Después identificaría las parcelas que controla el propietario y calcularía cómo afectaría al flujo de efectivo un retraso de un año en una fase de la obra.",
+      diligence: [
+        "Comparar las rentas pactadas con los cobros reales, las fechas de vencimiento de los contratos y los gastos operativos.",
+        "Identificar quién controla los accesos y el estacionamiento compartido, y quién debe aprobar cada fase.",
+        "Calcular el costo de las obras y de mantener la propiedad antes de contar con los ingresos de un futuro inquilino.",
+      ],
+      contact: "Consultar sobre una propiedad de inversión",
+      email: ownerInquiryEs,
+    },
   },
   {
     id: "asia-mall",
@@ -34,11 +48,11 @@ const studies = [
     imageAlt: "Asia Mall’s east entrance and the parking rows that lead to it, seen from above",
     earthView: "https://earth.google.com/web/@44.86286,-93.43259,270a,215d,35y,270h,62t,0r",
     takeaway: "A grocery anchor brings shoppers inside. For a restaurant, the more useful count is how many pass its counter at mealtimes.",
-    context: <>
-      Investors converted the former Gander Mountain on Technology Drive into a destination for Asian groceries and dining. Marshall Nguyen was the project’s lead leasing agent at the time of its opening.{" "}
-      <a href="https://www.wyngroup.com/post/asia-mall-sets-november-debut-in-eden-prairie">Opening coverage</a>
-      {" · "}<a href="https://www.exploreminnesota.com/profile/asia-mall/32666">Explore Minnesota property profile</a>
-    </>,
+    context: "Investors converted the former Gander Mountain on Technology Drive into a destination for Asian groceries and dining. Marshall Nguyen was the project’s lead leasing agent at the time of its opening.",
+    sources: [
+      { href: "https://www.wyngroup.com/post/asia-mall-sets-november-debut-in-eden-prairie", en: "Opening coverage", es: "Artículo sobre la apertura" },
+      { href: "https://www.exploreminnesota.com/profile/asia-mall/32666", en: "Explore Minnesota property profile", es: "Ficha de Explore Minnesota" },
+    ],
     approach: "For a restaurant, I’d walk from the parking lot to the proposed counter during weekday lunch and weekend dinner. I’d count who passes the door, make the same walk to competing counters, and compare those counts with the orders needed to cover costs.",
     diligence: [
       "Check whether shoppers can see the storefront from the grocery and main entrance.",
@@ -47,6 +61,20 @@ const studies = [
     ],
     contact: "Discuss a space requirement",
     email: tenantInquiry,
+    es: {
+      audience: "Inquilinos y negocios",
+      imageAlt: "Vista aérea de la entrada este de Asia Mall y de las filas de estacionamiento que llevan hasta ella",
+      takeaway: "El supermercado atrae visitantes. Para un restaurante, lo que más importa es cuántos pasan frente al mostrador a la hora de comer.",
+      context: "Un grupo de inversionistas convirtió la antigua tienda Gander Mountain de Technology Drive en un centro de restaurantes y productos asiáticos. Marshall Nguyen dirigió el arrendamiento de los locales cuando abrió el centro.",
+      approach: "Para evaluar un restaurante, caminaría del estacionamiento al local a la hora del almuerzo entre semana y de la cena el fin de semana. Contaría cuántas personas pasan por el local y por los puestos de la competencia. Luego compararía esas cifras con la cantidad de pedidos que el negocio necesita para cubrir sus costos.",
+      diligence: [
+        "Comprobar si el local se ve desde el supermercado y desde la entrada principal.",
+        "Confirmar los usos permitidos, la extracción de humos de la cocina, el manejo de grasas y el acceso para entregas.",
+        "Comparar la renta base, los gastos compartidos y el costo de acondicionar el local durante el plazo del contrato.",
+      ],
+      contact: "Consultar sobre un local",
+      email: tenantInquiryEs,
+    },
   },
   {
     id: "asia-village",
@@ -58,11 +86,11 @@ const studies = [
     imageCaption: "Before opening · April 2025",
     earthView: "https://earth.google.com/web/@45.128090,-93.260068,277a,270d,35y,210h,62t,0r",
     takeaway: "How much of the grocery traffic reaches the dining room upstairs? I’d want to know before pricing a second-floor lease.",
-    context: <>
-      Asia Village is open in the former Becker Furniture Outlet at Northtown Mall in Blaine. Its directory places 8 Mart on the first floor and Spice &amp; Smoke BBQ &amp; Hot Pot on the second.{" "}
-      <a href="https://www.blainemn.gov/3993/Asia-Village">City project record</a>
-      {" · "}<a href="https://www.asiavillagemn.com/">Asia Village directory</a>
-    </>,
+    context: "Asia Village is open in the former Becker Furniture Outlet at Northtown Mall in Blaine. Its directory places 8 Mart on the first floor and Spice & Smoke BBQ & Hot Pot on the second.",
+    sources: [
+      { href: "https://www.blainemn.gov/3993/Asia-Village", en: "City project record", es: "Ficha municipal del proyecto" },
+      { href: "https://www.asiavillagemn.com/", en: "Asia Village directory", es: "Directorio de Asia Village" },
+    ],
     approach: "I’d visit at weekday lunch and weekend dinner. At each visit, I’d count who goes upstairs and who enters the restaurant, then compare those observations with the operator’s covers for the same hours.",
     diligence: [
       "Walk in from the mall and from the parking lot. From each entrance, note where a first-time visitor can see the upstairs dining options.",
@@ -71,45 +99,63 @@ const studies = [
     ],
     contact: "Discuss a retail property",
     email: inquiryEmail("Twin Cities retail property inquiry"),
+    es: {
+      audience: "Propietarios y negocios",
+      imageAlt: "El edificio de Northtown Mall que ahora alberga Asia Village, con el estacionamiento frente a la entrada",
+      imageCaption: "Antes de la apertura · abril de 2025",
+      takeaway: "¿Cuántos clientes del supermercado suben al comedor? Querría saberlo antes de fijar la renta de un local en el segundo piso.",
+      context: "Asia Village ocupa la antigua tienda Becker Furniture Outlet en Northtown Mall, en Blaine. Su directorio ubica el supermercado 8 Mart en la planta baja y el restaurante Spice & Smoke BBQ & Hot Pot en el segundo piso.",
+      approach: "Visitaría el centro a la hora del almuerzo entre semana y de la cena el fin de semana. Contaría cuántas personas suben y cuántas entran al restaurante. Compararía esas cifras con el número de comensales que atendió el restaurante en esas mismas horas.",
+      diligence: [
+        "Entrar desde el centro comercial y desde el estacionamiento. Anotar desde qué punto puede ver los restaurantes de arriba alguien que llega por primera vez.",
+        "Distinguir los días normales de los días con eventos antes de estimar las ventas semanales.",
+        "Comparar las ventas previstas con la renta base, los gastos compartidos y el costo de acondicionar el local.",
+      ],
+      contact: "Consultar sobre una propiedad comercial",
+      email: inquiryEmail("Consulta sobre una propiedad comercial en las Ciudades Gemelas"),
+    },
   },
 ];
 
-export default function PropertyStudies() {
+export default function PropertyStudies({ lang = "en" }: { lang?: Language }) {
+  const spanish = lang === "es";
+  const localizedStudies = spanish ? studies.map((study) => ({ ...study, ...study.es })) : studies;
   return (
     <div className="study-grid">
-      {studies.map((study) => (
+      {localizedStudies.map((study) => (
         <article className="study-card" key={study.id} id={study.id} aria-labelledby={`${study.id}-title`}>
           <div className="study-mast">
             <div className="study-heading">
               <h3 id={`${study.id}-title`}>{study.title}</h3>
               <p className="study-meta"><span>{study.audience}</span><span>{study.city}</span></p>
             </div>
-            {study.id === "asia-mall" ? (
-              <AsiaMallAccess image={study.image} alt={study.imageAlt} />
-            ) : (
-              <figure className="study-image">
-                <img src={study.image} alt={study.imageAlt} />
-                {study.imageCaption && <figcaption>{study.imageCaption}</figcaption>}
-              </figure>
-            )}
+            <figure className="study-image">
+              <img src={study.image} alt={study.imageAlt} loading="lazy" />
+              {study.imageCaption && <figcaption>{study.imageCaption}</figcaption>}
+              {study.id === "asia-mall" &&
+                <a className="study-walkthrough-link" href="#asia-mall-walkthrough">
+                  {spanish ? "Recorrer el acceso en 3D" : "Explore site access in 3D"}
+                  <span aria-hidden="true">↓</span>
+                </a>}
+            </figure>
           </div>
           <div className="study-body">
             <a className="study-earth-link" href={study.earthView}>
-              View in Google Earth<span className="sr-only">, {study.title}</span>
+              {spanish ? "Ver en Google Earth" : "View in Google Earth"}<span className="sr-only">, {study.title}</span>
               <span className="arrow northeast" aria-hidden="true" />
             </a>
             <p className="study-takeaway">{study.takeaway}</p>
             <details className="study-details">
-              <summary><span className="study-read">Read property study</span><span className="study-close">Close property study</span><span className="sr-only"> for {study.title}</span></summary>
+              <summary><span className="study-read">{spanish ? "Leer el estudio" : "Read property study"}</span><span className="study-close">{spanish ? "Cerrar el estudio" : "Close property study"}</span><span className="sr-only">{spanish ? " de " : " for "}{study.title}</span></summary>
               <div className="study-notes">
-                <p className="study-date">Public-source analysis · <time dateTime="2026-12-08">December 8, 2026</time></p>
-                <h4>Property context</h4>
-                <p>{study.context}</p>
-                <h4>How I’d evaluate it</h4>
+                <p className="study-date">{spanish ? "Análisis basado en fuentes públicas" : "Public-source analysis"} · <time dateTime="2026-12-08">{spanish ? "8 de diciembre de 2026" : "December 8, 2026"}</time></p>
+                <h4>{spanish ? "Contexto de la propiedad" : "Property context"}</h4>
+                <p>{study.context}{" "}{study.sources.map((source, index) => <span key={source.href}>{index > 0 && " · "}<a href={source.href}>{source[lang]}</a></span>)}</p>
+                <h4>{spanish ? "Cómo la evaluaría" : "How I’d evaluate it"}</h4>
                 <p>{study.approach}</p>
-                <h4>What I’d verify</h4>
+                <h4>{spanish ? "Qué revisaría" : "What I’d verify"}</h4>
                 <ul>{study.diligence.map((item) => <li key={item}>{item}</li>)}</ul>
-                <a href={`#${study.id}`}>Direct link to this study</a>
+                <a href={`#${study.id}`}>{spanish ? "Enlace directo al estudio" : "Direct link to this study"}</a>
               </div>
             </details>
             <a className="study-contact" href={study.email}>{study.contact}</a>
