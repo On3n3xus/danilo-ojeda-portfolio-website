@@ -27,6 +27,11 @@ export default function AIWork({ lang = "en" }: { lang?: Language }) {
           </figure>
         </article>
         <div className="ai-other-projects">
+          <article id="wyn-group-website">
+            <h2>{es ? "Sitio web de WYN Group" : "WYN Group website"}</h2>
+            <p>{es ? "El sitio público de WYN Group reúne su portafolio de propiedades comerciales, sus servicios inmobiliarios y sus listados." : "WYN Group’s public website brings together its commercial property portfolio, brokerage services, and listings."}</p>
+            <a href="https://www.wyngroup.com/">{es ? "Visitar WYN Group" : "Visit WYN Group"}</a>
+          </article>
           <article>
             <h2>Neurospark Marketing</h2>
             <p>{es ? "En Neurospark diseño agentes de IA para equipos de marketing. Creo procesos de investigación y atención de consultas que funcionan con las herramientas que el equipo ya usa." : "At Neurospark, I design AI agents for marketing teams. My work includes research and inquiry workflows that fit the tools a team already uses."}</p>
