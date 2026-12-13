@@ -1,3 +1,4 @@
+import { wynListings } from "../data/wynListings";
 import { track } from "@vercel/analytics";
 import { useState, type FormEvent } from "react";
 import { pageHref, type Language } from "../language";
@@ -246,6 +247,13 @@ export default function BrokerageOpportunities({ lang = "en" }: LanguageProps) {
   const availabilityEmail = es
     ? inquiryEmail("Disponibilidad de oportunidades con WYN Group", ["Anuncio o tipo de propiedad que me interesa:", "Mi pregunta:", "Mi plazo:"], lang)
     : inquiryEmail("WYN Group deal availability", ["Offering or type of property I’m interested in:", "My question:", "My timing:"]);
+  const featuredDeals = getCurrentDeals(lang);
+  const groups = [
+    { id: "for-sale", title: es ? "Inmuebles en venta" : "Properties for sale", deals: featuredDeals.filter(deal => deal.kind === "property" || deal.kind === "business-and-property"), transaction: "sale" },
+    { id: "for-lease", title: es ? "Espacios en alquiler" : "Spaces for lease", deals: featuredDeals.filter(deal => deal.kind === "lease"), transaction: "lease" },
+    { id: "businesses", title: es ? "Negocios en venta" : "Businesses for sale", deals: featuredDeals.filter(deal => deal.kind === "business"), transaction: null },
+  ] as const;
+  const propertyTypes = { Retail: "Comercio", Office: "Oficina", Land: "Terreno", "Commercial space": "Local comercial" } as const;
   return (
     <>
       <header className="opportunity-hero">
@@ -261,31 +269,55 @@ export default function BrokerageOpportunities({ lang = "en" }: LanguageProps) {
       <div className="container opportunity-content">
         <section id="available-properties" aria-labelledby="available-properties-title">
           <div className="deals-intro">
-            <h2 id="available-properties-title">{es ? "En venta con WYN" : "Current WYN deals"}</h2>
+            <h2 id="available-properties-title">{es ? "Oportunidades con WYN" : "Current WYN deals"}</h2>
             <a className="text-link" href={availabilityEmail}>{es ? "Consultar disponibilidad" : "Ask about availability"} <span className="arrow northeast" aria-hidden="true" /></a>
           </div>
-          <div className="deal-grid">
-            {getCurrentDeals(lang).map((deal) => (
-              <article className={deal.property ? "deal-card featured-property" : "deal-card"} key={deal.url} id={deal.property?.id}>
-                {deal.property && <PropertyGallery photos={deal.property.photos} title={deal.title} lang={lang} />}
-                <div className="deal-copy">
-                  <p className="deal-category">{deal.category}</p>
-                  <h3>{deal.title}</h3>
-                  <p className="opportunity-area">{deal.area}</p>
-                  {deal.property && <PropertyFacts property={deal.property} lang={lang} detailed />}
-                  <p>{deal.description}</p>
-                  {deal.terms && <p className="deal-terms">{deal.terms}</p>}
-                  {deal.property && <PropertyActions property={deal.property} lang={lang} />}
-                  <div className="deal-contact">
-                    <p>{es ? "Contacto en WYN" : "WYN contact"} · {deal.contact}</p>
-                    <a className="text-link" href={deal.url}>
-                      {es ? "Ver el anuncio de WYN" : "View WYN offering"}<span className="sr-only"> {es ? "para" : "for"} {deal.title}</span> <span className="arrow northeast" aria-hidden="true" />
+          {groups.map(group => (
+            <section className="deal-listing-group" key={group.id} id={group.id} aria-labelledby={group.id + "-title"}>
+              <h3 id={group.id + "-title"}>{group.title}</h3>
+              <div className="deal-grid">
+                {group.deals.map((deal) => {
+                  const photos = deal.property?.photos ?? deal.gallery;
+                  return (
+                    <article className={photos ? "deal-card featured-property" : "deal-card"} key={deal.url} id={deal.property?.id ?? deal.id}>
+                      {photos && <PropertyGallery photos={photos} title={deal.title} lang={lang} />}
+                      <div className="deal-copy">
+                        <p className="deal-category">{deal.category}</p>
+                        <h3>{deal.title}</h3>
+                        <p className="opportunity-area">{deal.area}</p>
+                        {deal.property && <PropertyFacts property={deal.property} lang={lang} detailed />}
+                        <p>{deal.description}</p>
+                        {deal.terms && <p className="deal-terms">{deal.terms}</p>}
+                        {deal.property && <PropertyActions property={deal.property} lang={lang} />}
+                        <div className="deal-contact">
+                          <p>{es ? "Contacto en WYN" : "WYN contact"} · {deal.contact}</p>
+                          <a className="text-link" href={deal.url}>
+                            {deal.kind === "lease" ? (es ? "Ver anuncio de alquiler" : "View lease listing") : (es ? "Ver el anuncio de WYN" : "View WYN offering")}<span className="sr-only"> {es ? "para" : "for"} {deal.title}</span> <span className="arrow northeast" aria-hidden="true" />
+                          </a>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+                {wynListings.filter(listing => listing.transaction === group.transaction).map(listing => (
+                  <article className="deal-card" key={listing.address + listing.title}>
+                    <p className="deal-category">{es ? propertyTypes[listing.type] : listing.type}</p>
+                    <h4>{listing.title}</h4>
+                    <p className="opportunity-area">
+                      {listing.title !== listing.address && <>{listing.address} · </>}
+                      {listing.city}, {listing.state}
+                    </p>
+                    {"size" in listing && <p>{listing.size.toLocaleString("en-US")} {es ? "pies² anunciados" : "SF advertised"}</p>}
+                    {"price" in listing && <p>{es ? "Precio anunciado" : "Asking price"} · ${listing.price.toLocaleString("en-US")}</p>}
+                    <a className="text-link" href={inquiryEmail(listing.title + " · " + listing.city + ", " + listing.state, [], lang)}>
+                      {es ? "Consultar disponibilidad y condiciones" : "Ask about availability and terms"}
+                      <span className="arrow northeast" aria-hidden="true" />
                     </a>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ))}
         </section>
         <ClientSearches lang={lang} />
       </div>

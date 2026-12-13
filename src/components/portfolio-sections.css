@@ -260,3 +260,9 @@
   .contact-layout { grid-template-columns: 1fr; grid-template-areas: "intro" "options" "direct"; padding: 22px 17px; gap: 19px; }
   .footer-inner { align-items: start; flex-direction: column; gap: 2px; }
 }
+
+.deal-listing-group + .deal-listing-group { margin-top: 40px; }
+.deal-listing-group > h3 { margin-bottom: 16px; }
+.deal-listing-group .deal-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); }
+.deal-listing-group .deal-grid:has(.featured-property) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); }
+.deal-listing-group .deal-card h4 { font-size: 1.2rem; }

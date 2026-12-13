@@ -1,0 +1,20 @@
+// Public listing fields selected from the December 13, 2026 CoStar export.
+export const wynListings = [
+  {"title": "2500 Central Ave NE", "address": "2500 Central Ave NE", "city": "Minneapolis", "state": "MN", "type": "Retail", "transaction": "sale", "price": 1950000},
+  {"title": "1146 Payne Ave", "address": "1146 Payne Ave", "city": "Saint Paul", "state": "MN", "type": "Retail", "transaction": "sale", "price": 345000},
+  {"title": "Blue and Lime", "address": "2922 Aldrich Ave S", "city": "Minneapolis", "state": "MN", "type": "Commercial space", "transaction": "lease", "size": 4700},
+  {"title": "Former Macy's", "address": "1401 W Esplanade Ave", "city": "Kenner", "state": "LA", "type": "Retail", "transaction": "lease", "size": 240000},
+  {"title": "Daymark East", "address": "3021 Holmes Ave S", "city": "Minneapolis", "state": "MN", "type": "Commercial space", "transaction": "lease", "size": 1800},
+  {"title": "1932 University Ave W", "address": "1932 University Ave W", "city": "Saint Paul", "state": "MN", "type": "Office", "transaction": "lease", "size": 2828},
+  {"title": "Burnsville Center Outlots", "address": "1178 Burnsville Ctr", "city": "Burnsville", "state": "MN", "type": "Land", "transaction": "sale"},
+  {"title": "Burnsville Center", "address": "1178 Burnsville Ctr", "city": "Burnsville", "state": "MN", "type": "Retail", "transaction": "lease", "size": 197653},
+  {"title": "4325 Clearwater Rd", "address": "4325 Clearwater Rd", "city": "Saint Cloud", "state": "MN", "type": "Retail", "transaction": "sale", "price": 2999000},
+  {"title": "Commonwealth Plaza", "address": "4008 Commonwealth Ave", "city": "Eau Claire", "state": "WI", "type": "Retail", "transaction": "lease", "size": 2000},
+  {"title": "The Esplanade Mall", "address": "1401 W Esplanade Ave", "city": "Kenner", "state": "LA", "type": "Retail", "transaction": "lease", "size": 558121},
+  {"title": "643 S Great Southwest Pky", "address": "643 S Great Southwest Pky", "city": "Grand Prairie", "state": "TX", "type": "Office", "transaction": "sale"},
+  {"title": "1061 Hudson Rd", "address": "1061 Hudson Rd", "city": "Saint Paul", "state": "MN", "type": "Retail", "transaction": "sale", "price": 438000},
+  {"title": "Willow Creek Center", "address": "5910-5936 Lexington Ave N", "city": "Shoreview", "state": "MN", "type": "Retail", "transaction": "lease", "size": 5266},
+  {"title": "2100-2108 S Lyndale Ave", "address": "2100-2108 S Lyndale Ave", "city": "Minneapolis", "state": "MN", "type": "Retail", "transaction": "lease", "size": 2975},
+  {"title": "2727 Nicollet Ave", "address": "2727 Nicollet Ave", "city": "Minneapolis", "state": "MN", "type": "Retail", "transaction": "lease", "size": 1931},
+  {"title": "1400 University Ave", "address": "1400 University Ave", "city": "Saint Paul", "state": "MN", "type": "Retail", "transaction": "lease", "size": 124136},
+] as const;

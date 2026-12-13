@@ -53,8 +53,10 @@ const gyuKaku = {
 export type PropertyMedia = typeof nicollet | typeof gyuKaku;
 
 const deals: {
-  kind: "business" | "business-and-property" | "property";
+  kind: "business" | "business-and-property" | "property" | "lease";
+  id?: string;
   property?: PropertyMedia;
+  gallery?: PropertyMedia["photos"];
   contact: string;
   url: string;
   copy: Record<Language, DealCopy>;
@@ -98,6 +100,35 @@ const deals: {
         category: "Negocio e inmueble",
         description: "Restaurante en funcionamiento con parrillas en las mesas y cocina comercial. En la planta inferior hay un bar y un salón.",
         terms: "La venta por separado requiere la aprobación del vendedor. Consulta con Eli Renn el precio por ambos o solicita una visita.",
+      },
+    },
+  },
+  {
+    kind: "lease",
+    id: "village-at-rush-creek",
+    gallery: [
+      { file: "002", width: 1600, height: 1066, en: "Retail building exterior", es: "Exterior del edificio comercial" },
+      { file: "008", width: 1600, height: 1200, en: "Storefronts and walkway", es: "Escaparates y paso peatonal" },
+      { file: "014", width: 1600, height: 1066, en: "Aerial view of the retail development", es: "Vista aérea del centro comercial" },
+      { file: "022", width: 1600, height: 1200, en: "Interior during construction", es: "Interior durante la construcción" },
+      { file: "005", width: 1600, height: 1091, en: "Architectural reference plan", es: "Plano arquitectónico de referencia" },
+    ].map(({ file, ...photo }) => ({ ...photo, src: "/images/rush-creek/" + file + ".webp" })),
+    contact: "WYN Group",
+    url: "https://www.loopnet.com/Listing/Hy-Vee-Maple-Grove-Multi-Tenant-Retail-Maple-Grove-MN/36371580/",
+    copy: {
+      en: {
+        title: "The Village at Rush Creek",
+        area: "Bass Lake Road & County Road 101 · Maple Grove, MN",
+        category: "Retail for lease",
+        description: "1,200–15,000 SF of retail space advertised in a Hy-Vee-anchored development.",
+        terms: "Triple-net (NNN) lease. Contact WYN Group for current availability and lease terms.",
+      },
+      es: {
+        title: "The Village at Rush Creek",
+        area: "Bass Lake Road y County Road 101 · Maple Grove, Minnesota",
+        category: "Locales comerciales en alquiler",
+        description: "Se anuncian entre 1,200 y 15,000 pies cuadrados de espacio comercial en un centro con Hy-Vee como tienda principal.",
+        terms: "Contrato de alquiler triple neto (NNN). Consulta con WYN Group la disponibilidad y las condiciones vigentes.",
       },
     },
   },
