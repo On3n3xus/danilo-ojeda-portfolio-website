@@ -104,7 +104,8 @@ img { display: block; max-width: 100%; }
   background: radial-gradient(ellipse at 69% 39%, var(--surface), var(--base) 68%);
 }
 .hero-photo, .hero-photo picture, .hero-photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero-photo { z-index: -3; pointer-events: none; opacity: .76; }
+.hero-photo { pointer-events: none; }
+.hero-photo picture { z-index: -3; opacity: .76; }
 .hero-photo img { object-fit: cover; object-position: 64% 54%; }
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
@@ -260,7 +261,7 @@ img { display: block; max-width: 100%; }
   .masthead .brand { width: clamp(112px, 34vw, 184px); }
   .masthead nav { gap: 5px; }
   .hero { min-height: auto; }
-  .hero-photo { opacity: .56; }
+  .hero-photo picture { opacity: .56; }
   .hero-photo img { object-position: center 54%; }
   .hero::before { background: linear-gradient(90deg, var(--base), color-mix(in srgb, var(--base) 90%, transparent) 51%, transparent); }
   .hero-content { padding-block: 40px 29px; }

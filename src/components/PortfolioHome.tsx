@@ -65,7 +65,7 @@ export default function PortfolioHome({ lang }: { lang: Language }) {
   return (
     <>
       <section className="hero" aria-labelledby="hero-title">
-        <SkylineHero />
+        <SkylineHero lang={lang} />
         <div className="portrait-orbit" aria-hidden="true" />
         <figure className="hero-portrait">
           <picture>

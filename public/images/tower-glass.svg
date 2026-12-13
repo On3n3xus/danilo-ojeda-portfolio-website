@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200" fill="none">
+  <defs>
+    <pattern id="pane" width="16" height="20" patternUnits="userSpaceOnUse">
+      <path fill="#1B365D" opacity=".46" d="M0 0h16v5H0z"/>
+      <path stroke="#1E242B" stroke-opacity=".65" d="M0 5.5h16M.5 0v20"/>
+      <path stroke="#F8F9FA" stroke-opacity=".7" d="M0 .5h16M2 0v20"/>
+    </pattern>
+    <pattern id="fin" width="80" height="200" patternUnits="userSpaceOnUse">
+      <path fill="#1E242B" opacity=".55" d="M1 0h5v200H1z"/>
+      <path fill="#E9ECEF" opacity=".86" d="M0 0h3v200H0z"/>
+    </pattern>
+  </defs>
+  <path fill="#F8F9FA" opacity=".23" d="M16 6h32v14H16zM96 26h48v14H96zM48 66h16v14H48zM0 126h32v14H0zM80 106h16v14H80zM128 146h32v14h-32zM48 186h48v14H48z"/>
+  <path fill="#1E242B" opacity=".23" d="M64 6h32v14H64zM0 46h48v14H0zM128 66h32v14h-32zM48 86h32v14H48zM96 126h32v14H96zM16 146h48v14H16zM96 166h64v14H96z"/>
+  <path fill="url(#pane)" d="M0 0h160v200H0z"/>
+  <path fill="url(#fin)" d="M0 0h160v200H0z"/>
+</svg>

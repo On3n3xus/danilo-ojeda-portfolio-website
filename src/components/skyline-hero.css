@@ -1,5 +1,141 @@
 .hero-photo.skyline-photo { overflow: hidden; }
 
+/* The tower and the riverfront share a horizon. Fade the model into the
+   distant buildings before the river, independently of the portrait. */
+.tower-view {
+  position: absolute;
+  z-index: -2;
+  top: 6%;
+  left: 54.5%;
+  font-size: .9vw;
+  width: 14em;
+  height: 70%;
+  opacity: .65;
+  transform: translateX(-50%);
+  perspective: 86em;
+  perspective-origin: 50% 78%;
+  mask-image: linear-gradient(var(--navy) 40%, transparent 96%);
+}
+.tower-model, .tower-tier {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.tower-model {
+  --quarter: 11s;
+  --turn: calc(4 * var(--quarter)) linear infinite;
+  --start: -4s;
+  transform: rotateY(-33deg);
+}
+
+/* Four elevations per setback. The upper floors extend just inside the
+   tier below them so the stepped roofline stays closed as the tower turns. */
+.tower-tier {
+  width: calc(2 * var(--radius));
+  margin-inline: auto;
+}
+.tower-crown { --radius: 2.15em; top: 7%; height: 10%; }
+.tower-upper { --radius: 2.95em; top: 13%; height: 14%; }
+.tower-middle { --radius: 3.55em; top: 22%; height: 32%; }
+.tower-base { --radius: 4.05em; top: 49%; }
+.tower-tier > span {
+  --side: 0;
+  position: absolute;
+  inset: 0;
+  transform: rotateY(calc(var(--side) * 90deg)) translateZ(var(--radius));
+  backface-visibility: hidden;
+  overflow: hidden;
+  background: linear-gradient(70deg, var(--navy) 25%, #42576c 59%, #7089a2 78%, #273949);
+}
+.tower-tier > :nth-child(2) { --side: 1; }
+.tower-tier > :nth-child(3) { --side: 2; }
+.tower-tier > :nth-child(4) { --side: 3; }
+.tower-tier > span::before, .tower-tier > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.tower-tier > span::before {
+  inset-inline: -40%;
+  background: linear-gradient(112deg, transparent, #95a8b7 28%, #dbe4ed 49%, #72879b 65%, transparent);
+  opacity: .12;
+}
+.tower-tier > span:first-child::before { opacity: .9; }
+.tower-tier > span::after {
+  background: url("/images/tower-glass.svg") center top / 4em 5em;
+  box-shadow: inset .12em 0 .04em var(--surface), inset -.1em 0 var(--base),
+              inset 0 .12em var(--base), inset 0 .26em var(--navy);
+}
+.tower-crown > span::after {
+  background: repeating-linear-gradient(90deg, var(--surface) 0 .11em, transparent .11em .32em);
+}
+.tower-toggle {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  top: 12px;
+  right: max(4%, calc((100% - 1312px) / 2));
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.tower-toggle svg {
+  display: block;
+  width: 100%;
+  padding: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--base) 82%, transparent);
+  fill: var(--navy);
+}
+.tower-toggle:hover svg { background: var(--base); }
+
+/* The content stops expanding at 1440px, but the heading grows until
+   1587px. Keep the model in the space left between it and the portrait. */
+@media (min-width: 1440px) {
+  .tower-view {
+    left: calc(50% + clamp(65px, 16vw - 165px, 89px));
+    font-size: clamp(8px, 62px - 3.4vw, 13px);
+  }
+}
+@media (max-width: 960px) {
+  .tower-view { font-size: .7vw; left: 53%; top: 10%; opacity: .53; }
+}
+@media (min-width: 651px) and (max-width: 800px) {
+  .tower-view { left: 93%; height: 54%; }
+}
+@media (max-width: 650px) {
+  .tower-view { font-size: .72vw; left: calc(59% + 18px); top: max(48px, 10vw); height: 43vw; opacity: .37; }
+  .tower-toggle { top: 0; right: 0; padding: 5px 5px 11px 11px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tower-toggle { display: block; }
+  .tower-view { --playback: paused; }
+  .tower-view[data-spinning="true"] { --playback: running; }
+  .tower-model { animation: tower-spin var(--turn) var(--start) var(--playback); }
+  /* Offset each reflection a quarter turn so the light stays on the
+     same side of the skyline, including when a new facade comes into view. */
+  .tower-tier > span::before {
+    animation: tower-reflection var(--turn) var(--playback);
+    animation-delay: calc(var(--start) + (var(--side) - 4) * var(--quarter));
+  }
+  @keyframes tower-spin {
+    from { transform: rotateY(0turn); }
+    to { transform: rotateY(-1turn); }
+  }
+  @keyframes tower-reflection {
+    0%, 100% { opacity: .65; transform: translateX(-13%); }
+    12% { opacity: .93; transform: translateX(7%); }
+    25% { opacity: .55; transform: translateX(22%); }
+    75%, 87% { opacity: .1; transform: translateX(-22%); }
+  }
+}
+
 @supports (animation-timeline: view()) {
   @media (min-width: 651px) and (prefers-reduced-motion: no-preference) {
     .hero { view-timeline-name: --riverfront; }

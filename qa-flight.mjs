@@ -162,13 +162,13 @@ async function checkPrimaryNavigation(width) {
   await page.getByRole('heading', { level: 1, name: 'Deals & client searches' }).waitFor()
   await checkWidth()
   await checkCurrentDeals(compact)
-  for (const [label, prefix, subject, prompt] of [
-    ['Current WYN deals', 'Ask about availability', /availability/i, /offering|property/i],
-    ['Buyer searches', 'Send a property for sale', /buyer/i, /price/i],
-    ['Tenant searches', 'Send a space for lease', /tenant/i, /rent/i],
+  for (const [label, name, subject, prompt] of [
+    ['Current WYN deals', /^Ask about availability$/, /availability/i, /offering|property/i],
+    ['Buyer searches', /^Send a property for sale/, /buyer/i, /price/i],
+    ['Tenant searches', /^Send a space for lease/, /tenant/i, /rent/i],
   ]) {
     const region = page.getByRole('region', { name: label })
-    const links = await region.getByRole('link', { name: new RegExp('^' + prefix) }).all()
+    const links = await region.getByRole('link', { name }).all()
     assert.ok(links.length > 0, label + ' needs an inquiry link')
     for (const link of links) {
       const url = new URL(await link.getAttribute('href'))
@@ -414,6 +414,7 @@ async function checkTabletAbout(touch) {
 
 async function checkSkylineMotion() {
   const hero = page.locator('.hero')
+  const tower = hero.locator('.tower-model')
   const getHeadlineBounds = () => hero.locator('h1').evaluate(heading => {
     const rect = heading.getBoundingClientRect()
     return [rect.left + scrollX, rect.top + scrollY, rect.width, rect.height]
@@ -423,7 +424,22 @@ async function checkSkylineMotion() {
   await page.goto(base)
   await hero.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
   await page.evaluate(() => document.fonts.ready)
+  const angle = () => tower.evaluate(model => getComputedStyle(model).transform)
+  const pause = hero.getByRole('button', { name: 'Pause tower rotation' })
+  await pause.waitFor()
+  const start = await angle()
   await sampleSkylineShift(page, true)
+  assert.notEqual(await angle(), start, 'Tower must rotate without pointer input')
+  await pause.click()
+  await page.mouse.move(0, 0)
+  await page.waitForFunction(() => document.querySelector('.tower-model').getAnimations({ subtree: true })
+    .every(animation => !animation.pending && animation.playState === 'paused'))
+  const frozen = await angle()
+  await sampleSkylineShift(page, false)
+  assert.equal(await angle(), frozen, 'Tower moved while paused')
+  await hero.getByRole('button', { name: 'Resume tower rotation' }).press('Enter')
+  await sampleSkylineShift(page, true)
+  assert.notEqual(await angle(), frozen, 'Tower did not resume')
   const headlineBounds = await getHeadlineBounds()
   const bounds = await hero.boundingBox()
   const y = bounds.y + bounds.height / 2
@@ -450,6 +466,8 @@ async function checkSkylineMotion() {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.mouse.move(bounds.x + bounds.width - 1, y)
   await sampleSkylineShift(page, true)
+  assert.equal(await tower.evaluate(model => model.getAnimations({ subtree: true }).length), 0, 'Reduced motion should stop the tower and its reflections')
+  assert.ok(await pause.isHidden())
 
   const touch = await browser.newPage({
     viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'no-preference',
@@ -457,6 +475,7 @@ async function checkSkylineMotion() {
   try {
     await touch.goto(base)
     const touchHero = touch.locator('.hero')
+    await checkTouchTarget(touchHero.getByRole('button', { name: 'Pause tower rotation' }))
     await touchHero.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
     for (const image of await touchHero.locator('img').all()) {
       await image.scrollIntoViewIfNeeded()
