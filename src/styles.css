@@ -22,6 +22,8 @@
 :root {
   color-scheme: light;
   --navy: #1B365D;
+  --story-dark: #080f1b;
+  --brass: #e4c58e;
   --base: #F8F9FA;
   --surface: #E9ECEF;
   --ink: #1E242B;
@@ -35,6 +37,25 @@
   font-family: var(--sans);
   color: var(--ink);
   background: var(--base);
+}
+/* Match the viewport scrollbar to the same cover state as the masthead. */
+@media (pointer: fine) and (forced-colors: none) {
+  :root {
+    --scroll-thumb: var(--navy);
+    --scroll-track: var(--base);
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  }
+  :root:has(.city-story:not([data-cover="false"])) {
+    --scroll-thumb: var(--brass);
+    --scroll-track: var(--story-dark);
+  }
+  body { scrollbar-color: auto; }
+  @supports not (scrollbar-color: auto) {
+    :root::-webkit-scrollbar { width: 8px; height: 8px; }
+    :root::-webkit-scrollbar-track { background: var(--scroll-track); }
+    :root::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 8px; }
+  }
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
