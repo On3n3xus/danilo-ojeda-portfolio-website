@@ -7,9 +7,18 @@ const cameraHome = { yaw: -18, pitch: 52, zoom: 100, x: 0, y: 0 };
 type Camera = typeof cameraHome;
 const aerial = "/images/asia-mall-study.webp";
 const stops = [
-  { x: 85.3, y: 86, illustrationX: 83, illustrationY: 66 },
-  { x: 62, y: 64, illustrationX: 60, illustrationY: 52 },
-  { x: 44, y: 45, illustrationX: 48, illustrationY: 38 },
+  {
+    x: 85.3, y: 86, illustrationX: 83, illustrationY: 66,
+    camera: { yaw: -8, pitch: 42, zoom: 150, x: -37, y: -20 },
+  },
+  {
+    x: 62, y: 64, illustrationX: 60, illustrationY: 52,
+    camera: { yaw: -3, pitch: 39, zoom: 150, x: -18, y: -8 },
+  },
+  {
+    x: 44, y: 45, illustrationX: 48, illustrationY: 38,
+    camera: { yaw: 10, pitch: 47, zoom: 125, x: 2, y: 8 },
+  },
 ];
 const routePoints = stops.map(({ x, y }) => `${x * 10},${y * 6.25}`).join(" ");
 const directions = [
@@ -23,10 +32,11 @@ const copy = {
     stopsLabel: "Walking stops", rotateLeft: "Rotate left", rotateRight: "Rotate right",
     zoomIn: "Zoom in", zoomOut: "Zoom out", zoomLevel: "Zoom level", pan: "Pan", reset: "Reset view",
     directions: ["Move model left", "Move model right", "Move model up", "Move model down"],
+    routeSummary: "From Technology Drive, the driveway leads to the east parking lot. The walking route continues to the mall entrance beneath the timber gable.",
     plan: "Site plan", photo: "Entrance photo",
     model: {
       title: "3D site model", source: "Illustrative 3D model",
-      caption: "Drag to rotate. Use + to zoom in. Select Pan to drag the model or move it with the arrow buttons. The model and stop locations are approximate.",
+      caption: "Select a stop to focus the view. Drag to rotate or use + to zoom in. Select Pan to move the model by dragging or using the arrows. The model and stop locations are approximate.",
       alt: "Rotatable scale model of Asia Mall on a historical aerial",
     },
     illustration: {
@@ -50,10 +60,11 @@ const copy = {
     stopsLabel: "Puntos del recorrido", rotateLeft: "Girar a la izquierda", rotateRight: "Girar a la derecha",
     zoomIn: "Acercar", zoomOut: "Alejar", zoomLevel: "Nivel de zoom", pan: "Desplazar", reset: "Restablecer vista",
     directions: ["Mover el modelo a la izquierda", "Mover el modelo a la derecha", "Mover el modelo hacia arriba", "Mover el modelo hacia abajo"],
+    routeSummary: "Desde Technology Drive, el acceso vehicular lleva al estacionamiento este. El recorrido a pie continúa hasta la entrada del centro comercial, bajo el frontón de madera.",
     plan: "Plano del predio", photo: "Foto de la entrada",
     model: {
       title: "Modelo 3D", source: "Modelo 3D ilustrativo",
-      caption: "Arrastra para girar. Usa + para acercar la vista. Selecciona Desplazar para mover el modelo con el dedo, el ratón o los botones de flecha. El modelo y los puntos del recorrido son aproximados.",
+      caption: "Selecciona un punto para enfocar la vista. Arrastra para girar o usa + para acercar. Selecciona Desplazar para mover el modelo al arrastrar o con las flechas. El modelo y los puntos del recorrido son aproximados.",
       alt: "Modelo giratorio de Asia Mall a escala sobre una fotografía aérea histórica",
     },
     illustration: {
@@ -84,6 +95,12 @@ function boundedCamera(camera: Camera): Camera {
   };
 }
 
+// Take the shortest turn, even after the visitor has rotated the model several times.
+function frameCamera(current: Camera, target: Camera): Camera {
+  const turns = Math.round((current.yaw - target.yaw) / 360);
+  return { ...target, yaw: target.yaw + turns * 360 };
+}
+
 function Building({ section }: { section: "main" | "north" | "entry" }) {
   return <div className={`walk-building walk-building-${section}`} aria-hidden="true">
     <span className="walk-roof">{section === "main" && <><i /><i /><i /></>}</span>
@@ -100,6 +117,13 @@ export default function AsiaMallWalkthrough({ lang }: { lang: keyof typeof copy 
   const [dragging, setDragging] = useState(false);
   const plane = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; clientX: number; clientY: number; camera: Camera; panning: boolean } | null>(null);
+
+  function selectStop(index: number) {
+    setSelected(index);
+    // After a flat-view selection, return to an overview with the whole route visible.
+    const target = view === "model" ? stops[index].camera : cameraHome;
+    setCamera(current => frameCamera(current, target));
+  }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
     if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("button")) return;
@@ -135,7 +159,7 @@ export default function AsiaMallWalkthrough({ lang }: { lang: keyof typeof copy 
     const x = view === "illustration" ? position.illustrationX : position.x;
     const y = view === "illustration" ? position.illustrationY : position.y;
     return <button key={i} type="button" className="walk-pin" style={{ left: `${x}%`, top: `${y}%` }}
-      aria-label={stop.name} aria-pressed={selected === i} onClick={() => setSelected(i)}>
+      aria-label={stop.name} aria-pressed={selected === i} onClick={() => selectStop(i)}>
       <span aria-hidden="true">{i + 1}</span>
       {selected === i && <small aria-hidden="true">{stop.label}</small>}
     </button>;
@@ -162,12 +186,14 @@ export default function AsiaMallWalkthrough({ lang }: { lang: keyof typeof copy 
               role="group" aria-label={t.model.alt} onPointerDown={startDrag} onPointerMove={moveDrag}
               onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
               <div className="walk-plane" ref={plane} style={cameraStyle}>
-                <div aria-hidden="true" className="walk-base" />
                 {["front", "back", "left", "right"].map(side => <span aria-hidden="true" key={side} className={`walk-edge walk-edge-${side}`} />)}
-                <img className="walk-ground" src={aerial} alt="" loading="lazy" draggable="false" />
+                <div className="walk-terrain">
+                  <img className="walk-ground" src={aerial} alt="" loading="lazy" draggable="false" />
+                  {route}
+                </div>
                 <Building section="main" /><Building section="north" /><Building section="entry" />
-                {route}{pins}
               </div>
+              <div className="walk-markers" style={cameraStyle}>{pins}</div>
             </div> : <div className={`walk-flat walk-${view}`}>
               <img src={view === "overhead" ? aerial : "/images/asia-mall-illustration.webp"} alt={t[view].alt} />
               {view === "overhead" && route}{pins}
@@ -185,7 +211,7 @@ export default function AsiaMallWalkthrough({ lang }: { lang: keyof typeof copy 
                   onClick={() => setCamera(c => boundedCamera({ ...c, zoom: Math.min(200, c.zoom + 25) }))}>+</button>
               </div>
               <button type="button" aria-pressed={panning} onClick={() => setPanning(!panning)}>{t.pan}</button>
-              <button type="button" onClick={() => { setCamera(cameraHome); setPanning(false); }}>{t.reset}</button>
+              <button type="button" onClick={() => { setCamera(c => frameCamera(c, cameraHome)); setPanning(false); }}>{t.reset}</button>
             </div>
             {panning && <div className="walk-arrow-buttons">
               {directions.map(({ glyph, x, y }, i) => <button type="button" key={glyph} aria-label={t.directions[i]}
@@ -195,8 +221,9 @@ export default function AsiaMallWalkthrough({ lang }: { lang: keyof typeof copy 
           <p className="walk-caption">{t[view].caption}</p>
         </div>
         <div className="walk-guide">
+          <p className="walk-route-summary">{t.routeSummary}</p>
           <div role="group" aria-label={t.stopsLabel} className="walk-stops">
-            {t.stops.map((stop, i) => <button type="button" key={i} aria-pressed={selected === i} onClick={() => setSelected(i)}>
+            {t.stops.map((stop, i) => <button type="button" key={i} aria-pressed={selected === i} onClick={() => selectStop(i)}>
               <span aria-hidden="true">{i + 1}</span>{stop.name}
             </button>)}
           </div>

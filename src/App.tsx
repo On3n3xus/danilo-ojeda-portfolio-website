@@ -74,8 +74,8 @@ function PortfolioPage({ path, lang }: { path: keyof typeof portfolioPages; lang
   );
 }
 
-export default function App() {
-  const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+export default function App({ urlPath }: { urlPath: string }) {
+  const pathname = urlPath.replace(/\/+$/, "") || "/";
   const lang: Language = /^\/es(?:\/|$)/.test(pathname) ? "es" : "en";
   const path = pathname.replace(/^\/es(?=\/|$)/, "").replace(/(?:\/index)?\.html$/, "") || "/";
   if (path === "/privacy" || path === "/privacy-policy") return <LegalPage kind="privacy" lang={lang} />;

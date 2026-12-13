@@ -8,16 +8,16 @@
     { "source": "/es", "destination": "/es/index.html" },
     { "source": "/es/ai-work", "destination": "/es/ai-work.html" },
     { "source": "/es/opportunities", "destination": "/es/opportunities.html" },
-    { "source": "/es/privacy", "destination": "/es/index.html" },
-    { "source": "/es/privacy-policy", "destination": "/es/index.html" },
-    { "source": "/es/terms", "destination": "/es/index.html" },
-    { "source": "/es/terms-of-use", "destination": "/es/index.html" },
+    { "source": "/es/privacy", "destination": "/es/privacy.html" },
+    { "source": "/es/privacy-policy", "destination": "/es/privacy.html" },
+    { "source": "/es/terms", "destination": "/es/terms.html" },
+    { "source": "/es/terms-of-use", "destination": "/es/terms.html" },
     { "source": "/ai-work", "destination": "/ai-work.html" },
     { "source": "/opportunities", "destination": "/opportunities.html" },
-    { "source": "/privacy", "destination": "/index.html" },
-    { "source": "/privacy-policy", "destination": "/index.html" },
-    { "source": "/terms", "destination": "/index.html" },
-    { "source": "/terms-of-use", "destination": "/index.html" }
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/privacy-policy", "destination": "/privacy.html" },
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/terms-of-use", "destination": "/terms.html" }
   ],
   "headers": [
     {

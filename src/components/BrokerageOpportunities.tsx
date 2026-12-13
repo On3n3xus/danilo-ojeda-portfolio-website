@@ -2,7 +2,8 @@ import { track } from "@vercel/analytics";
 import { useState, type FormEvent } from "react";
 import { pageHref, type Language } from "../language";
 import { inquiryEmail } from "../data/brokerageContact";
-import { getClientSearches, getCurrentDeals } from "../data/brokerageOpportunities";
+import { getClientSearches, getCurrentDeals, type PropertyMedia } from "../data/brokerageOpportunities";
+import PropertyGallery from "./PropertyGallery";
 
 type LanguageProps = { lang?: Language };
 
@@ -43,6 +44,42 @@ const searchGroups = [
   },
 ] as const;
 
+function PropertyFacts({ property, lang, detailed = false }: {
+  property: PropertyMedia; lang: Language; detailed?: boolean;
+}) {
+  const es = lang === "es";
+  const includesBusiness = "businessPrice" in property;
+  const priceLabel = includesBusiness ? (es ? "Inmueble" : "Real estate") : (es ? "Precio de venta" : "Asking price");
+  const areaLabel = includesBusiness ? (es ? "Superficie aprox." : "Approx. building area") : (es ? "Área rentable aprox." : "Approx. leasable area");
+  return (
+    <dl className="property-facts">
+      {includesBusiness && <div><dt>{es ? "Negocio" : "Business"}</dt>
+        <dd>${property.businessPrice.toLocaleString("en-US")}</dd></div>}
+      <div><dt>{priceLabel}</dt><dd>${property.price.toLocaleString("en-US")}</dd></div>
+      <div><dt>{areaLabel}</dt><dd>{property.areaSF.toLocaleString("en-US")} {es ? "pies²" : "SF"}</dd></div>
+      {detailed && !includesBusiness && <div><dt>{es ? "Precio aprox. por pie²" : "Approx. price per SF"}</dt>
+        <dd>${(property.price / property.areaSF).toFixed(2)}</dd></div>}
+    </dl>
+  );
+}
+
+function PropertyActions({ property, lang }: { property: PropertyMedia; lang: Language }) {
+  const es = lang === "es";
+  const hasTour = "tour" in property;
+  return (
+    <div className="property-actions">
+      <a className="hero-button" href={hasTour ? property.tour : property.memorandum}>
+        {hasTour ? (es ? "Recorrido en 3D" : "Take the 3D tour") : (es ? "Ver oferta (PDF)" : "View offering memo (PDF)")}
+        <span className="arrow northeast" aria-hidden="true" />
+      </a>
+      <a className="text-link" href={hasTour ? property.brochure : property.financials}>
+        {hasTour ? (es ? "Ver folleto (PDF)" : "View brochure (PDF)") : (es ? "Solicitar datos financieros (NDA)" : "Request financials (NDA)")}
+        <span className="arrow northeast" aria-hidden="true" />
+      </a>
+    </div>
+  );
+}
+
 export function HomepageOpportunities({ lang = "en" }: LanguageProps) {
   const es = lang === "es";
   const href = pageHref("/opportunities", lang);
@@ -53,7 +90,7 @@ export function HomepageOpportunities({ lang = "en" }: LanguageProps) {
   if (!deal && !search) return null;
 
   return (
-    <section className="home-opportunities" aria-labelledby="home-opportunities-title">
+    <section className="home-opportunities" id="featured-deals" aria-labelledby="home-opportunities-title">
       <div className="container">
         <div className="section-intro">
           <h2 id="home-opportunities-title">{es ? "Oportunidades y búsquedas" : "Deals & client searches"}</h2>
@@ -61,12 +98,20 @@ export function HomepageOpportunities({ lang = "en" }: LanguageProps) {
         </div>
         <div className="deal-grid">
           {deal && (
-            <article className="deal-card">
-              <p className="deal-category">{es ? "En venta con WYN" : "Current WYN deal"}</p>
-              <h3>{deal.title}</h3>
-              <p className="opportunity-area">{deal.area}</p>
-              <p>{deal.terms}</p>
-              <a className="text-link" href={href + "#available-properties"}>{es ? "Ver las oportunidades actuales" : "See current deals"} <span className="arrow northeast" aria-hidden="true" /></a>
+            <article className={deal.property ? "deal-card featured-property" : "deal-card"}>
+              {deal.property && <PropertyGallery photos={deal.property.photos} title={deal.title} lang={lang} />}
+              <div className="deal-copy">
+                <p className="deal-category">{es ? "En venta con WYN" : "For sale with WYN"}</p>
+                <h3>{deal.title}</h3>
+                <p className="opportunity-area">{deal.area}</p>
+                {deal.property ? <PropertyFacts property={deal.property} lang={lang} /> : <p>{deal.terms}</p>}
+                <a className="text-link" href={href + "#" + (deal.property?.id ?? "available-properties")}>
+                  {deal.property && "tour" in deal.property
+                    ? (es ? "Ver inmueble y recorrido 3D" : "View property & 3D tour")
+                    : (es ? "Ver detalles de la oferta" : "View offering details")}
+                  <span className="arrow northeast" aria-hidden="true" />
+                </a>
+              </div>
             </article>
           )}
           {search && (
@@ -221,17 +266,22 @@ export default function BrokerageOpportunities({ lang = "en" }: LanguageProps) {
           </div>
           <div className="deal-grid">
             {getCurrentDeals(lang).map((deal) => (
-              <article className="deal-card" key={deal.url}>
-                <p className="deal-category">{deal.category}</p>
-                <h3>{deal.title}</h3>
-                <p className="opportunity-area">{deal.area}</p>
-                <p>{deal.description}</p>
-                <p className="deal-terms">{deal.terms}</p>
-                <div className="deal-contact">
-                  <p>{es ? "Contacto en WYN" : "WYN contact"} · {deal.contact}</p>
-                  <a className="text-link" href={deal.url}>
-                    {es ? "Ver el anuncio de WYN" : "View WYN offering"}<span className="sr-only"> {es ? "para" : "for"} {deal.title}</span> <span className="arrow northeast" aria-hidden="true" />
-                  </a>
+              <article className={deal.property ? "deal-card featured-property" : "deal-card"} key={deal.url} id={deal.property?.id}>
+                {deal.property && <PropertyGallery photos={deal.property.photos} title={deal.title} lang={lang} />}
+                <div className="deal-copy">
+                  <p className="deal-category">{deal.category}</p>
+                  <h3>{deal.title}</h3>
+                  <p className="opportunity-area">{deal.area}</p>
+                  {deal.property && <PropertyFacts property={deal.property} lang={lang} detailed />}
+                  <p>{deal.description}</p>
+                  {deal.terms && <p className="deal-terms">{deal.terms}</p>}
+                  {deal.property && <PropertyActions property={deal.property} lang={lang} />}
+                  <div className="deal-contact">
+                    <p>{es ? "Contacto en WYN" : "WYN contact"} · {deal.contact}</p>
+                    <a className="text-link" href={deal.url}>
+                      {es ? "Ver el anuncio de WYN" : "View WYN offering"}<span className="sr-only"> {es ? "para" : "for"} {deal.title}</span> <span className="arrow northeast" aria-hidden="true" />
+                    </a>
+                  </div>
                 </div>
               </article>
             ))}

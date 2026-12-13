@@ -8,15 +8,99 @@ export type PublicBrief = {
   description: string;
 };
 
-type DealCopy = PublicBrief & { category: string; terms: string };
+type DealCopy = PublicBrief & { category: string; terms?: string };
 type SearchCopy = PublicBrief & { size?: string; budget?: string; timing?: string };
+
+// Source: the WYN offering linked on the deal. Area is gross leasable area, not vacancy.
+const nicollet = {
+  id: "2524-nicollet",
+  price: 1550000,
+  areaSF: 7560,
+  tour: "https://my.matterport.com/show/?m=FZdm9EFr8Rj",
+  brochure: "https://drive.google.com/file/d/1B0kq7s_69SMBC7EI11VP0nlOkRRQ-lDT/view",
+  photos: [
+    { file: "exterior", en: "Nicollet Avenue entrance", es: "Entrada por Nicollet Avenue" },
+    { file: "dining", en: "Dining room", es: "Comedor" },
+    { file: "bar-counter", en: "Bar and seating", es: "Bar y mesas" },
+    { file: "bar", en: "Bar counter", es: "Barra" },
+    { file: "hall", en: "Event hall", es: "Salón de eventos" },
+    { file: "kitchen", en: "Commercial kitchen", es: "Cocina comercial" },
+    { file: "restroom", en: "Restroom", es: "Baño" },
+  ].map(({ file, ...label }) => ({ ...label, src: "/images/nicollet/" + file + ".webp", width: 1280, height: 1707 })),
+};
+
+// WYN quotes the business and the real estate separately. Combined pricing is by inquiry.
+const gyuKaku = {
+  id: "gyu-kaku",
+  businessPrice: 350000,
+  price: 2250000,
+  areaSF: 6800,
+  memorandum: "https://gyu-kaku-om-and-deal-room.lovable.app/downloads/gyu-kaku-offering-memorandum.pdf",
+  financials: "https://gyu-kaku-om-and-deal-room.lovable.app/nda",
+  photos: [
+    { file: "exterior-night", en: "Lyndale Avenue at night", es: "Fachada de noche", width: 1600, height: 1200 },
+    { file: "mural", en: "Tableside grills", es: "Parrillas en las mesas", width: 1100, height: 825 },
+    { file: "dining", en: "Main dining room", es: "Comedor principal", width: 1448, height: 1086 },
+    { file: "booths", en: "Window booths", es: "Mesas junto a la ventana", width: 1100, height: 825 },
+    { file: "bar", en: "Lower-level bar", es: "Bar de la planta inferior", width: 1100, height: 825 },
+    { file: "lounge", en: "Lounge seating", es: "Zona de descanso", width: 1100, height: 825 },
+    { file: "dining-long", en: "Dining room aisle", es: "Pasillo del comedor", width: 825, height: 1100 },
+    { file: "dining-3", en: "Grill tables", es: "Mesas con parrilla", width: 1100, height: 825 },
+    { file: "exterior-day", en: "Daytime exterior", es: "Fachada de día", width: 1448, height: 1086 },
+  ].map(({ file, ...photo }) => ({ ...photo, src: "/images/gyu-kaku/" + file + ".webp" })),
+};
+
+export type PropertyMedia = typeof nicollet | typeof gyuKaku;
 
 const deals: {
   kind: "business" | "business-and-property" | "property";
+  property?: PropertyMedia;
   contact: string;
   url: string;
   copy: Record<Language, DealCopy>;
 }[] = [
+  {
+    kind: "property",
+    property: nicollet,
+    contact: "Jay Mawas",
+    url: "https://sales.wyngroup.com/2524-nicollet-avenue",
+    copy: {
+      en: {
+        title: "2524 Nicollet Avenue",
+        area: "Eat Street, Minneapolis, MN",
+        category: "Property for sale",
+        description: "A two-story commercial building of approximately 7,560 SF with a kitchen, bar, event hall, and patio. Two upstairs spaces are leased.",
+      },
+      es: {
+        title: "2524 Nicollet Avenue",
+        area: "Eat Street, Minneapolis, Minnesota",
+        category: "Inmueble en venta",
+        description: "Edificio comercial de dos plantas y aproximadamente 7,560 pies cuadrados, con cocina, bar, salón de eventos y patio. Dos espacios de la planta alta están alquilados.",
+      },
+    },
+  },
+  {
+    kind: "business-and-property",
+    property: gyuKaku,
+    contact: "Eli Renn",
+    url: "https://sales.wyngroup.com/eli-gyu-kaku-minnesota-acquisition",
+    copy: {
+      en: {
+        title: "Gyu-Kaku Japanese BBQ",
+        area: "3025 Lyndale Ave S · Lyn-Lake, Minneapolis, MN",
+        category: "Business & real estate",
+        description: "This operating restaurant has built-in tableside grills, a commercial kitchen and a lower-level bar and lounge.",
+        terms: "Separate sales require seller approval. Ask Eli Renn for combined pricing or a tour.",
+      },
+      es: {
+        title: "Gyu-Kaku Japanese BBQ",
+        area: "3025 Lyndale Ave S · Lyn-Lake, Minneapolis, Minnesota",
+        category: "Negocio e inmueble",
+        description: "Restaurante en funcionamiento con parrillas en las mesas y cocina comercial. En la planta inferior hay un bar y un salón.",
+        terms: "La venta por separado requiere la aprobación del vendedor. Consulta con Eli Renn el precio por ambos o solicita una visita.",
+      },
+    },
+  },
   {
     kind: "business",
     contact: "Eli Renn",
@@ -35,48 +119,6 @@ const deals: {
         category: "Negocio en venta",
         description: "Distribuidora mayorista y minorista que abastece a profesionales de salones de belleza del norte del Medio Oeste. Opera en una bodega y un local comercial alquilados.",
         terms: "$800,000 por el negocio y el equipo acordado. El inventario se vende por separado.",
-      },
-    },
-  },
-  {
-    kind: "business-and-property",
-    contact: "Eli Renn",
-    url: "https://sales.wyngroup.com/eli-gyu-kaku-minnesota-acquisition",
-    copy: {
-      en: {
-        title: "Gyu-Kaku Japanese BBQ",
-        area: "Lyn-Lake, Minneapolis, MN",
-        category: "Business & real estate",
-        description: "An operating tableside barbecue restaurant at 3025 Lyndale Ave S. The approximately 6,800 SF building includes a commercial kitchen and a lower-level bar.",
-        terms: "$350,000 for the business or $2,250,000 for the real estate. A separate sale requires seller approval. Ask Eli Renn for combined pricing.",
-      },
-      es: {
-        title: "Gyu-Kaku Japanese BBQ",
-        area: "Lyn-Lake, Minneapolis, Minnesota",
-        category: "Negocio e inmueble",
-        description: "Restaurante en funcionamiento con parrillas en las mesas, ubicado en 3025 Lyndale Ave S. El edificio de aproximadamente 6,800 pies cuadrados incluye cocina comercial y bar en el nivel inferior.",
-        terms: "$350,000 por el negocio o $2,250,000 por el inmueble. La venta por separado requiere la aprobación del vendedor. Consulta con Eli Renn el precio por ambos.",
-      },
-    },
-  },
-  {
-    kind: "property",
-    contact: "Jay Mawas",
-    url: "https://sales.wyngroup.com/2524-nicollet-avenue",
-    copy: {
-      en: {
-        title: "2524 Nicollet Avenue",
-        area: "Eat Street, Minneapolis, MN",
-        category: "Property for sale",
-        description: "A two-story commercial building of approximately 7,560 SF with a kitchen, bar, event hall, and patio. Two upstairs spaces are leased.",
-        terms: "$1,550,000 asking price for the property.",
-      },
-      es: {
-        title: "2524 Nicollet Avenue",
-        area: "Eat Street, Minneapolis, Minnesota",
-        category: "Inmueble en venta",
-        description: "Edificio comercial de dos plantas y aproximadamente 7,560 pies cuadrados, con cocina, bar, salón de eventos y patio. Dos espacios de la planta alta están alquilados.",
-        terms: "El precio de venta solicitado por el inmueble es de $1,550,000.",
       },
     },
   },

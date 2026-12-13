@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { Analytics } from "@vercel/analytics/react";
 import App from "./App";
 import "./styles.css";
@@ -10,9 +10,12 @@ if (!root) {
   throw new Error("Missing application root");
 }
 
-createRoot(root).render(
+const content = (
   <StrictMode>
-    <App />
+    <App urlPath={window.location.pathname} />
     <Analytics />
-  </StrictMode>,
+  </StrictMode>
 );
+
+if (root.hasChildNodes()) hydrateRoot(root, content);
+else createRoot(root).render(content);

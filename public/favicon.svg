@@ -13,8 +13,8 @@
       <use href="#do-letter-d" clip-path="url(#do-top)" fill="black" stroke="black" stroke-width="3.8"/>
     </mask>
   </defs>
-  <path fill="#D2D3D4" d="M0 0h64v64H0z"/>
-  <g fill="#202226">
+  <path fill="#F8F9FA" d="M0 0h64v64H0z"/>
+  <g fill="#1B365D">
     <use href="#do-letter-d" mask="url(#do-d-cut)"/>
     <use href="#do-letter-o" mask="url(#do-o-cut)"/>
   </g>

@@ -2,12 +2,13 @@ import { resolve } from 'node:path'
 import { defineConfig, type PreviewServer } from 'vite'
 import react from '@vitejs/plugin-react'
 
-function servePortfolioPages(server: Pick<PreviewServer, 'middlewares'>) {
+function servePortfolioPages(server: Pick<PreviewServer, 'middlewares'>, built: boolean) {
   server.middlewares.use((request, _response, next) => {
     // Serve the same HTML as the production rewrite, with or without a trailing slash.
     request.url = request.url
       ?.replace(/^(\/es)?\/(opportunities|ai-work)\/?(?=\?|$)/, '$1/$2.html')
-      .replace(/^\/es(?:\/(?:privacy(?:-policy)?|terms(?:-of-use)?))?\/?(?=\?|$)/, '/es/index.html')
+      .replace(/^(\/es)?\/(privacy|terms)(?:-policy|-of-use)?\/?(?=\?|$)/, built ? '$1/$2.html' : '$1/index.html')
+      .replace(/^\/es\/?(?=\?|$)/, '/es/index.html')
     next()
   })
 }
@@ -17,8 +18,8 @@ export default defineConfig({
     react(),
     {
       name: 'portfolio-pages',
-      configureServer: servePortfolioPages,
-      configurePreviewServer: servePortfolioPages,
+      configureServer: server => servePortfolioPages(server, false),
+      configurePreviewServer: server => servePortfolioPages(server, true),
     },
   ],
   build: {

@@ -1,5 +1,20 @@
 .hero-photo.skyline-photo { overflow: hidden; }
 
+@supports (animation-timeline: view()) {
+  @media (min-width: 651px) and (prefers-reduced-motion: no-preference) {
+    .hero { view-timeline-name: --riverfront; }
+    .skyline-photo img {
+      animation: riverfront-exit 1ms linear both;
+      animation-timeline: --riverfront;
+      animation-range: exit 0% exit 100%;
+    }
+    @keyframes riverfront-exit {
+      from { scale: 1; }
+      to { scale: 1.03; }
+    }
+  }
+}
+
 @media (min-width: 651px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .hero-photo.skyline-photo picture {
     left: -22px;

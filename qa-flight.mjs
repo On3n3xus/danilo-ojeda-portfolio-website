@@ -39,7 +39,7 @@ async function checkCurrentDeals(compact) {
     {
       name: 'Gyu-Kaku Japanese BBQ',
       url: 'https://sales.wyngroup.com/eli-gyu-kaku-minnesota-acquisition',
-      terms: [/\$350,000 for the business/i, /\$2,250,000 for the real estate/i, /seller approval/i, /combined pricing/i, /Eli Renn/i],
+      terms: [/3025 Lyndale Ave S/i, /seller approval/i, /combined pricing/i, /Eli Renn/i],
     },
     {
       name: '2524 Nicollet Avenue',
@@ -52,9 +52,78 @@ async function checkCurrentDeals(compact) {
     const article = deals.getByRole('article').filter({ has: heading })
     const copy = await article.innerText()
     for (const term of terms) assert.match(copy, term)
-    const link = article.getByRole('link')
+    const link = article.getByRole('link', { name: /^View WYN offering/ })
     assert.equal(await link.getAttribute('href'), url)
     if (compact) await checkTouchTarget(link)
+    if (name === 'Gyu-Kaku Japanese BBQ') {
+      const facts = article.locator('.property-facts > div')
+      assert.deepEqual(await facts.evaluateAll(rows => rows.map(row => [row.querySelector('dt').textContent, row.querySelector('dd').textContent])), [
+        ['Business', '$350,000'], ['Real estate', '$2,250,000'], ['Approx. building area', '6,800 SF'],
+      ])
+      const memo = article.getByRole('link', { name: 'View offering memo (PDF)' })
+      const financials = article.getByRole('link', { name: 'Request financials (NDA)' })
+      assert.equal(await memo.getAttribute('href'), 'https://gyu-kaku-om-and-deal-room.lovable.app/downloads/gyu-kaku-offering-memorandum.pdf')
+      assert.equal(await financials.getAttribute('href'), 'https://gyu-kaku-om-and-deal-room.lovable.app/nda')
+      if (compact) {
+        await checkTouchTarget(memo)
+        await checkTouchTarget(financials)
+      }
+    }
+    if (name === '2524 Nicollet Avenue') {
+      assert.equal(await article.getByRole('link', { name: 'Take the 3D tour' }).getAttribute('href'), 'https://my.matterport.com/show/?m=FZdm9EFr8Rj')
+      assert.match(await article.getByRole('link', { name: 'View brochure (PDF)' }).getAttribute('href'), /^https:\/\/drive\.google\.com\/file\//)
+      assert.match(copy, /\$205\.03/)
+    }
+  }
+}
+
+async function checkPropertyGallery() {
+  for (const [lang, width] of [['', 1440], ['/es', 320]]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ reducedMotion: width === 320 ? 'reduce' : 'no-preference' })
+    await page.goto(base + lang + '/#featured-deals')
+    await page.locator('.featured-property .text-link').click()
+    await page.waitForURL(base + lang + '/opportunities#2524-nicollet')
+    const gallery = page.locator('article[id="2524-nicollet"] .property-gallery')
+    const status = gallery.locator(':scope > .gallery-controls b')
+    const next = gallery.getByRole('button', { name: lang ? 'Foto siguiente' : 'Next photo' })
+    const enlarge = gallery.getByRole('button', { name: lang ? 'Ampliar foto' : 'Enlarge photo' })
+    await checkTouchTarget(next)
+    await checkTouchTarget(enlarge)
+    assert.equal(await status.innerText(), '1 / 7')
+    await next.click()
+    await status.filter({ hasText: '2 / 7' }).waitFor()
+    await enlarge.click()
+    const dialog = page.getByRole('dialog')
+    await dialog.waitFor()
+    assert.match(await dialog.locator('img').getAttribute('src'), /dining\.webp$/)
+    await page.keyboard.press('ArrowRight')
+    await dialog.locator('img[src$="bar-counter.webp"]').waitFor()
+    await page.keyboard.press('ArrowLeft')
+    await dialog.locator('img[src$="dining.webp"]').waitFor()
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+    assert.ok(await enlarge.evaluate(element => element === document.activeElement))
+    await page.keyboard.press('ArrowLeft')
+    await status.filter({ hasText: '1 / 7' }).waitFor()
+    await gallery.getByRole('button', { name: lang ? 'Foto anterior' : 'Previous photo' }).click()
+    await status.filter({ hasText: '7 / 7' }).waitFor()
+    const restaurant = page.locator('#gyu-kaku .property-gallery')
+    const counter = restaurant.locator(':scope > .gallery-controls b')
+    assert.equal(await counter.innerText(), '1 / 9')
+    await restaurant.locator('.gallery-expand').click()
+    const viewer = restaurant.getByRole('dialog')
+    for (const file of ['exterior-night', 'mural', 'dining', 'booths', 'bar', 'lounge', 'dining-long', 'dining-3', 'exterior-day']) {
+      const photo = viewer.locator('img[src="/images/gyu-kaku/' + file + '.webp"]')
+      await photo.evaluate(el => el.decode())
+      await page.keyboard.press('ArrowRight')
+    }
+    await viewer.locator('img[src$="exterior-night.webp"]').waitFor()
+    await page.keyboard.press('Escape')
+    await restaurant.getByRole('button', { name: lang ? 'Foto anterior' : 'Previous photo' }).click()
+    await counter.filter({ hasText: '9 / 9' }).waitFor()
+    assert.equal(await status.innerText(), '7 / 7', 'The galleries should navigate independently')
+    await checkWidth()
   }
 }
 
@@ -298,10 +367,18 @@ async function checkRotatedPhone(touch) {
   await touch.evaluate(() => document.fonts.ready)
   await menu.tap()
   assert.equal(await menu.getAttribute('aria-expanded'), 'true')
+  // Tapping over a link behind the open menu should only dismiss the dropdown.
+  const behind = await touch.locator('.client-paths a').first().boundingBox()
+  const panel = await nav.locator('#primary-sections').boundingBox()
+  assert.ok(behind && panel && behind.y + behind.height / 2 > panel.y + panel.height)
+  await touch.touchscreen.tap(behind.x + behind.width / 2, behind.y + behind.height / 2)
+  assert.equal(await menu.getAttribute('aria-expanded'), 'false')
+  assert.equal(new URL(touch.url()).hash, '')
+  await menu.tap()
   await touch.setViewportSize({ width: 844, height: 390 })
   assert.ok(await menu.isVisible(), 'Landscape phones should retain the compact navigation')
   if (await menu.getAttribute('aria-expanded') === 'false') await menu.tap()
-  for (const label of ['Deals & searches', 'Property studies', 'About', 'AI work', 'Contact']) {
+  for (const label of ['Deals & searches', 'Property studies', 'About', 'AI work', 'Español', 'Contact']) {
     const link = nav.getByRole('link', { name: label, exact: true })
     await checkTouchTarget(link)
     const rect = await link.boundingBox()
@@ -429,7 +506,7 @@ async function checkHeroLayout(width) {
   assert.ok(await heading.evaluate(element => getComputedStyle(element).fontFamily.includes('Anton') &&
     [...document.fonts].some(face => face.family.includes('Anton') && face.status === 'loaded')),
   'The local display font should render the hero heading')
-  await page.screenshot({ path: `${output}/charcoal-hero-${width}.png` })
+  await page.screenshot({ path: `${output}/navy-hero-${width}.png` })
 }
 
 async function checkSiteAccess(width) {
@@ -445,12 +522,13 @@ async function checkSiteAccess(width) {
   const stops = walkthrough.getByRole('group', { name: 'Walking stops' })
   assert.equal(await views.getByRole('button', { name: '3D site model' }).getAttribute('aria-pressed'), 'true')
 
-  for (const name of ['Technology Drive driveway', 'Surface parking', 'Mall entrance']) {
+  for (const [name, zoom] of [['Technology Drive driveway', '150%'], ['Surface parking', '150%'], ['Mall entrance', '125%']]) {
     const stop = stops.getByRole('button', { name, exact: true })
     await checkTouchTarget(stop)
     await stop.click()
     assert.equal(await stop.getAttribute('aria-pressed'), 'true')
     assert.equal(await stage.getByRole('button', { name, exact: true }).getAttribute('aria-pressed'), 'true')
+    assert.equal(await controls.locator('output').textContent(), zoom)
   }
   for (const [view, image] of [['Illustration', '/images/asia-mall-illustration.webp'], ['Overhead', '/images/asia-mall-study.webp']]) {
     await views.getByRole('button', { name: view, exact: true }).click()
@@ -572,8 +650,8 @@ try {
     })
   })
   for (const colors of brandColors) {
-    assert.deepEqual(colors.tile, [210, 211, 212, 255], 'Interlock tile should be silver')
-    assert.deepEqual(colors.stem, [32, 34, 38, 255], 'Interlock initials should be charcoal')
+    assert.deepEqual(colors.tile, [248, 249, 250, 255], 'Interlock tile should be off-white')
+    assert.deepEqual(colors.stem, [27, 54, 93, 255], 'Interlock initials should be navy')
   }
   await checkSkylineMotion()
   await page.keyboard.press('Tab')
@@ -639,6 +717,7 @@ try {
     await homepageDeals.getByRole('heading', { name: 'Second-generation childcare building' }).waitFor()
     assert.equal(await homepageDeals.getByRole('link', { name: 'View all deals and searches' }).getAttribute('href'), '/opportunities')
     assert.equal(await homepageDeals.getByRole('link', { name: 'See search criteria' }).getAttribute('href'), '/opportunities#buyer-searches')
+    assert.equal(await homepageDeals.getByRole('link', { name: 'View property & 3D tour' }).getAttribute('href'), '/opportunities#2524-nicollet')
     assert.match(await page.locator('.skyline-photo img').evaluate(img => img.currentSrc),
       width <= 650 ? /riverfront-hero-mobile\.webp$/ : /riverfront-hero\.webp$/)
     if (width === 390) await page.screenshot({ path: `${output}/mobile.png`, fullPage: true })
@@ -678,13 +757,14 @@ try {
     const policyLogo = page.getByRole('banner').getByRole('link', { name: 'Danilo Ojeda, home' }).locator('img')
     assert.equal(await policyLogo.getAttribute('src'), '/brand/danilo-ojeda-on-dark.svg')
     await policyLogo.evaluate(image => image.decode())
-    if (route === 'privacy') await page.screenshot({ path: `${output}/charcoal-privacy-390.png` })
+    if (route === 'privacy') await page.screenshot({ path: `${output}/navy-privacy-390.png` })
     await checkWidth()
   }
 
   await checkSpanishPages()
+  await checkPropertyGallery()
   assert.deepEqual(errors, [])
-  console.log('Passed mobile and desktop navigation, standalone deals and AI pages, legacy links, landscape touch navigation, tablet layout, contact prompts, tap targets, hero motion, monochrome branding, property studies, AI walkthroughs, site access, and legal routes.')
+  console.log('Passed mobile and desktop navigation, standalone deals and AI pages, legacy links, landscape touch navigation, tablet layout, contact prompts, tap targets, hero motion, navy and off-white branding, property studies, AI walkthroughs, site access, and legal routes.')
 } finally {
   await browser.close()
 }

@@ -1,6 +1,6 @@
 .walkthrough {
   padding-block: clamp(44px, 5vw, 72px);
-  background: #202326;
+  background: var(--surface);
   border-block: 1px solid var(--rule);
 }
 .walk-layout {
@@ -12,7 +12,7 @@
 .walk-map {
   min-width: 0;
   overflow: hidden;
-  background: #181a1c;
+  background: var(--base);
   border: 1px solid var(--rule);
   border-radius: 10px;
 }
@@ -23,25 +23,25 @@
   gap: 6px;
 }
 .walk-view-bar { justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
-.walk-view-bar p, .walk-caption, .walk-sources { font-size: 13px; line-height: 1.55; color: var(--muted); }
-.walkthrough button { font: inherit; color: inherit; cursor: pointer; }
+.walk-view-bar p, .walk-caption, .walk-sources { font-size: 13px; line-height: 1.55; color: var(--ink); }
+.walkthrough button { font: inherit; color: var(--navy); cursor: pointer; }
 .walk-view-buttons button, .walk-controls button, .walk-stops button {
   min-height: 44px;
   padding: 6px 12px;
-  background: #292c30;
-  border: 1px solid #565b63;
+  background: var(--base);
+  border: 1px solid var(--control-border);
   border-radius: 6px;
   font-size: 14px;
   line-height: 1.35;
 }
-.walkthrough button:hover:not(:disabled, .walk-pin) { border-color: #b5b9c1; }
-.walk-view-buttons button[aria-pressed="true"], .walk-controls button[aria-pressed="true"] {
-  color: #181a1d;
-  background: #eeefec;
-  border-color: #eeefec;
+.walkthrough button:hover:not(:disabled, .walk-pin) { border-color: var(--navy); }
+.walk-view-buttons button[aria-pressed="true"], .walk-controls button[aria-pressed="true"], .walk-stops button[aria-pressed="true"] {
+  color: var(--base);
+  background: var(--navy);
+  border-color: var(--navy);
 }
 .walk-view-buttons button[aria-pressed="true"] { font-weight: 700; }
-.walkthrough button:disabled { cursor: default; opacity: .5; }
+.walkthrough button:disabled { cursor: default; opacity: .72; }
 
 .walk-stage {
   position: relative;
@@ -50,7 +50,7 @@
   aspect-ratio: 1.48;
   overflow: hidden;
   container-type: inline-size;
-  background: radial-gradient(ellipse at 50% 35%, #f3f1e9, #ddd9cc 70%);
+  background: radial-gradient(ellipse at 50% 35%, var(--base), var(--surface) 70%);
 }
 .walk-model {
   width: 100%;
@@ -65,23 +65,23 @@
 }
 .walk-model[data-panning="true"] { touch-action: pinch-zoom; cursor: move; }
 .walk-model[data-dragging="true"] { cursor: grabbing; }
-.walk-plane {
+/* Keep labels in a separate layer so the building and terrain cannot obscure them. */
+.walk-plane, .walk-markers {
+  grid-area: 1 / 1;
   position: relative;
   width: 79%;
   aspect-ratio: 1000 / 625;
   transform-style: preserve-3d;
   transform: translate(var(--pan-x), var(--pan-y)) scale(var(--zoom)) rotateX(var(--pitch)) rotateZ(var(--yaw));
 }
+.walk-plane { box-shadow: 1.2cqw 2.2cqw 2.6cqw #3a33285c; }
 @media (prefers-reduced-motion: no-preference) {
-  .walk-model[data-dragging="false"] .walk-plane { transition: transform .22s ease-out; }
+  .walk-model[data-dragging="false"] :is(.walk-plane, .walk-markers, .walk-pin) {
+    transition: transform .36s cubic-bezier(.25, .7, .35, 1);
+  }
 }
-.walk-base, .walk-edge, .walk-ground, .walk-building, .walk-roof, .walk-face, .walk-route { position: absolute; pointer-events: none; }
-.walk-base, .walk-ground, .walk-route { inset: 0; width: 100%; height: 100%; }
-.walk-base {
-  transform: translateZ(-2.5cqw);
-  background: #44423b;
-  box-shadow: 1.2cqw 2.2cqw 2.6cqw #3a33285c;
-}
+.walk-terrain, .walk-edge, .walk-ground, .walk-building, .walk-roof, .walk-face, .walk-route { position: absolute; pointer-events: none; }
+.walk-terrain, .walk-ground, .walk-route { inset: 0; width: 100%; height: 100%; }
 .walk-edge { background: linear-gradient(#5d5a50, #36352e); }
 .walk-edge-front, .walk-edge-back { width: 100%; height: 2.5cqw; }
 .walk-edge-front { top: 100%; transform-origin: top; transform: rotateX(-90deg); }
@@ -120,9 +120,8 @@
 .walk-face-east { left: 100%; transform-origin: left; transform: rotateY(-90deg); }
 .walk-face-west { right: 100%; transform-origin: right; transform: rotateY(90deg); }
 
-.walk-route polyline { fill: none; stroke: white; stroke-width: 4; stroke-dasharray: 9 8; stroke-linecap: round; }
-.walk-plane .walk-route { transform: translateZ(1px); }
-.walk-plane .walk-route polyline { stroke: #7e2527; stroke-width: 5; }
+.walk-route polyline { fill: none; stroke: var(--base); stroke-width: 4; stroke-dasharray: 9 8; stroke-linecap: round; }
+.walk-plane .walk-route polyline { stroke: var(--navy); stroke-width: 5; }
 .walk-flat { position: relative; width: 100%; }
 .walk-flat img { width: 100%; height: auto; }
 .walk-overhead img { aspect-ratio: 1000 / 625; filter: saturate(.73) brightness(.87); }
@@ -141,34 +140,38 @@
   background: transparent;
   touch-action: manipulation;
 }
-.walk-plane .walk-pin {
-  transform: translate(-50%, -50%) translateZ(7.5cqw) rotateZ(calc(-1 * var(--yaw))) rotateX(calc(-1 * var(--pitch)));
+.walk-markers .walk-pin {
+  transform: translate(-50%, -50%) translateZ(1.5cqw)
+    rotateZ(calc(-1 * var(--yaw))) rotateX(calc(-1 * var(--pitch))) scale(calc(1 / var(--zoom)));
 }
 .walk-pin span {
   display: grid;
   place-items: center;
   width: clamp(23px, 5cqw, 34px);
   aspect-ratio: 1;
-  border: 2px solid white;
+  border: 2px solid var(--base);
   border-radius: 50%;
-  background: #9d2225;
-  color: white;
-  box-shadow: 0 2px 5px #0009;
+  background: var(--navy);
+  color: var(--base);
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--ink) 60%, transparent);
   font: 700 13px/1 var(--sans);
 }
 .walk-pin[aria-pressed="true"] { z-index: 3; }
-.walk-pin[aria-pressed="true"] span { background: white; color: #17191c; outline: 3px solid var(--wyn-red); outline-offset: 1px; }
-.walk-pin:focus-visible { outline: 3px solid #181a1d; outline-offset: 1px; }
+.walk-pin[aria-pressed="true"] span { background: var(--base); color: var(--navy); outline: 3px solid var(--navy); outline-offset: 1px; }
+.walk-pin:focus-visible { outline: 3px solid var(--navy); outline-offset: 1px; }
 .walk-pin small {
   position: absolute;
   bottom: 100%;
   width: max-content;
   border-radius: 4px;
   padding: 4px 7px;
-  background: #181a1d;
-  color: white;
+  background: var(--navy);
+  color: var(--base);
   font: 700 11px/1.2 var(--sans);
   pointer-events: none;
+}
+@container (max-width: 400px) {
+  .walk-pin:first-of-type small { right: -14px; }
 }
 .walk-controls { padding: 9px 12px 0; border-top: 1px solid var(--rule); }
 .walk-controls button { font-size: 13px; }
@@ -193,14 +196,16 @@
   width: 25px;
   height: 25px;
   border-radius: 50%;
-  background: #42464c;
+  background: var(--navy);
+  color: var(--base);
   font-size: 14px;
 }
-.walk-stops button[aria-pressed="true"] { background: #34383e; border-color: #eee; }
-.walk-stops button[aria-pressed="true"] span { color: #181a1d; background: #f1f1ee; font-weight: 700; }
-.walk-guide .walk-note { margin-top: 14px; padding: 14px; border-left: 2px solid var(--wyn-red); background: #292d31; line-height: 1.55; }
+.walk-stops button[aria-pressed="true"] span { color: var(--navy); background: var(--base); font-weight: 700; }
+.walk-guide .walk-note { margin-top: 14px; padding: 14px; border-left: 2px solid var(--navy); background: var(--base); line-height: 1.55; }
 .walk-sources { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 5px; }
-.walk-sources a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 3px; }
+.walk-sources a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 3px; color: var(--navy); }
 @media (max-width: 760px) {
   .walk-layout { grid-template-columns: 1fr; }
 }
+
+.walk-guide .walk-route-summary { margin-bottom: 12px; color: var(--ink); line-height: 1.55; }
