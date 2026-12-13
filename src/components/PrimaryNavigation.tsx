@@ -1,31 +1,51 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import LanguageSwitch from "./LanguageSwitch";
 import { pageHref, type Language } from "../language";
+import "./primary-navigation.css";
 
 const sections = [
-  { href: "/opportunities", en: "Deals & searches", es: "Oportunidades y búsquedas",
-    icon: "M3 20V5a2 2 0 0 1 2-2h9v6M7 7h3M7 11h2M2 20h8M19 15a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0Zm-1.3 3.2 3.8 3.8" },
-  { href: "#work", en: "Property studies", es: "Estudios de propiedades",
-    icon: "M2 21h20M4 21V5l10-3v19M14 9h6v12M8 8h2m-2 4h2m-2 4h2m7-3h.5M17 17h.5" },
-  { href: "#record", en: "About", es: "Sobre mí",
-    icon: "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0" },
-  { href: "/ai-work", en: "AI work", es: "Proyectos de IA",
-    icon: "M5 5h14v14H5zM10 10h4v4h-4zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3" },
+  { href: "/opportunities", en: "Deals & searches", es: "Oportunidades y búsquedas" },
+  { href: "#work", en: "Property studies", es: "Estudios de propiedades" },
+  { href: "#record", en: "About", es: "Sobre mí" },
+  { href: "/ai-work", en: "AI work", es: "Proyectos de IA" },
 ];
 
-function MenuIcon({ path }: { path: string }) {
-  return (
-    <svg className="nav-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
-      <path d={path} />
-    </svg>
-  );
+function highlightLink(panel: HTMLElement, target: EventTarget | null) {
+  if (panel.dataset.open === "true") return;
+  const link = target instanceof Element ? target.closest("a") : null;
+  if (!link || !panel.contains(link)) {
+    delete panel.dataset.tracking;
+    return;
+  }
+  panel.style.setProperty("--link-left", link.offsetLeft + "px");
+  panel.style.setProperty("--link-width", link.offsetWidth + "px");
+  panel.dataset.tracking = "true";
 }
 
 export default function PrimaryNavigation({ currentPath, lang }: { currentPath: string; lang: Language }) {
   const menuLabel = lang === "es" ? "Menú" : "Menu";
   const [open, setOpen] = useState(false);
+  const [section, setSection] = useState("");
   const navRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (currentPath !== "/") return;
+    // Mark the in-page destination as it passes beneath the sticky header.
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const hash = "#" + entry.target.id;
+        if (entry.isIntersecting) setSection(hash);
+        else setSection(previous => previous === hash ? "" : previous);
+      }
+    }, { rootMargin: "-94px 0px -60% 0px" });
+    for (const { href } of sections) {
+      if (!href.startsWith("#")) continue;
+      const target = document.querySelector(href);
+      if (target) observer.observe(target);
+    }
+    return () => observer.disconnect();
+  }, [currentPath]);
 
   useEffect(() => {
     if (!open) return;
@@ -80,17 +100,33 @@ export default function PrimaryNavigation({ currentPath, lang }: { currentPath: 
         <span className="nav-toggle-label">{menuLabel}</span>
         <span className="nav-toggle-icon" aria-hidden="true" />
       </button>
-      <div id="primary-sections" className="nav-sections" data-open={open}>
-        {sections.map(({ href, icon, ...labels }) => (
+      <div
+        id="primary-sections"
+        className="nav-sections"
+        data-open={open}
+        onPointerOver={event => highlightLink(event.currentTarget, event.target)}
+        onPointerLeave={event => highlightLink(event.currentTarget, event.currentTarget.querySelector("a:focus-visible"))}
+        onFocus={event => highlightLink(event.currentTarget, event.target)}
+        onBlur={event => highlightLink(event.currentTarget, event.relatedTarget)}
+      >
+        {sections.map(({ href, ...labels }, i) => (
           <a
             key={href}
             href={href.startsWith("#") ? (currentPath === "/" ? href : pageHref("/", lang) + href) : pageHref(href, lang)}
-            aria-current={href === currentPath ? "page" : undefined}
+            aria-current={href === currentPath ? "page" : section === href ? "location" : undefined}
             onClick={followLink}
-          ><MenuIcon path={icon} />{labels[lang]}</a>
+          >
+            <span className="nav-number" data-index={String(i + 1).padStart(2, "0")} aria-hidden="true" />
+            {labels[lang]}
+            <span className="arrow northeast" aria-hidden="true" />
+          </a>
         ))}
         <LanguageSwitch path={currentPath} lang={lang} icon={
-          <MenuIcon path="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c-5.5 5-5.5 15 0 20 5.5-5 5.5-15 0-20Z" />
+          <svg className="nav-globe" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" />
+            <ellipse cx="12" cy="12" rx="4.4" ry="10" />
+            <path d="M2 12h20" />
+          </svg>
         } />
       </div>
       <a className="header-contact" href={currentPath === "/" ? "#contact" : pageHref("/", lang) + "#contact"} onClick={followLink}>

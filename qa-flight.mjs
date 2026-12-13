@@ -137,8 +137,23 @@ async function checkPrimaryNavigation(width) {
   ]
   assert.ok(await contact.isVisible())
   assert.equal(await toggle.isVisible(), compact)
+  await checkTouchTarget(contact)
+  if (!compact) {
+    const panel = nav.locator('#primary-sections')
+    const studies = panel.getByRole('link', { name: 'Property studies' })
+    await studies.hover()
+    await panel.waitFor({ state: 'visible' })
+    assert.equal(await panel.getAttribute('data-tracking'), 'true')
+    await studies.press('Tab')
+    const about = panel.getByRole('link', { name: 'About', exact: true })
+    assert.ok(await about.evaluate(link => {
+      const style = link.parentElement.style
+      return document.activeElement === link &&
+        parseInt(style.getPropertyValue('--link-left')) === link.offsetLeft &&
+        parseInt(style.getPropertyValue('--link-width')) === link.offsetWidth
+    }), 'Navigation highlight should follow keyboard focus')
+  }
   if (compact) {
-    await checkTouchTarget(contact)
     await checkTouchTarget(toggle)
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
     for (const [label] of sectionLinks) {
@@ -342,22 +357,49 @@ async function checkAIWork() {
   assert.equal(await disclosure.getAttribute('open'), null)
 }
 
-async function sampleSkylineShift(targetPage, shouldBeStill) {
-  const samples = await targetPage.locator('.skyline-photo picture').evaluate(async picture => {
-    const offsets = []
-    for (let frame = 0; frame < 18; frame++) {
-      await new Promise(requestAnimationFrame)
-      const transform = getComputedStyle(picture).transform
-      const matrix = new DOMMatrix(transform === 'none' ? undefined : transform)
-      offsets.push(matrix.m41)
-      matrix.m41 = 0
-      if (!matrix.isIdentity) throw new Error('Skyline tilted, scaled, or moved off its horizontal axis')
-    }
-    return offsets
+async function checkChapter(target, index) {
+  const story = target.locator('.city-story')
+  await target.waitForFunction(i => {
+    const scene = document.querySelectorAll('.story-scene')[i]
+    const button = document.querySelectorAll('.story-nav button')[i]
+    return button?.getAttribute('aria-current') === 'step' && !scene.inert &&
+      getComputedStyle(scene).visibility === 'visible' && Number(getComputedStyle(scene).opacity) > .99
+  }, index, { timeout: 5000 })
+  assert.equal(await story.locator('.story-nav button[aria-current]').count(), 1)
+  assert.equal(await story.locator('.story-scene:not([inert])').count(), 1)
+  return story.locator('.story-scene').nth(index)
+}
+
+async function scrollStory(position) {
+  await page.locator('.city-story').evaluate(async (story, progress) => {
+    const runway = story.offsetHeight - story.querySelector('.story-stage').offsetHeight
+    if (runway <= 0) throw new Error('Expected scrollable story')
+    scrollTo({ top: scrollY + story.getBoundingClientRect().top + progress * runway, behavior: 'instant' })
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  }, position)
+  const stage = await page.locator('.story-stage').boundingBox()
+  assert.ok(Math.abs(stage.y) < 1, 'Story stage should stay pinned during its scroll sequence')
+}
+
+async function checkCameraFrame(position, min, max) {
+  await scrollStory(position)
+  const city = await checkChapter(page, 0)
+  // A seek can finish several frames after the scroll handler has run.
+  await page.waitForFunction(([low, high]) => {
+    const video = document.querySelector('.story-city video.downtown-camera')
+    if (!video || video.readyState < 2 || video.seeking || !Number.isFinite(video.duration)) return false
+    const progress = video.currentTime / video.duration
+    return progress >= low && progress <= high && Number(getComputedStyle(video).opacity) > .95
+  }, [min, max], { timeout: 10000 })
+  const video = city.locator('video.downtown-camera')
+  assert.ok(await video.isVisible(), 'The downtown camera should be visible in the opening chapter')
+  return video.evaluate(async el => {
+    if (!el.muted || !el.playsInline || !el.paused) throw new Error('The camera should be silent, inline and scroll-controlled')
+    const time = el.currentTime
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    if (el.seeking || Math.abs(el.currentTime - time) > .05) throw new Error('Camera advanced without scrolling')
+    return time / el.duration
   })
-  assert.ok(samples.every(x => Math.abs(x) <= (shouldBeStill ? 0.001 : 14.001)),
-    shouldBeStill ? 'Skyline moved while it should be still' : 'Skyline exceeded 14 CSS px')
-  return samples.at(-1)
 }
 
 async function checkRotatedPhone(touch) {
@@ -368,7 +410,7 @@ async function checkRotatedPhone(touch) {
   await menu.tap()
   assert.equal(await menu.getAttribute('aria-expanded'), 'true')
   // Tapping over a link behind the open menu should only dismiss the dropdown.
-  const behind = await touch.locator('.client-paths a').first().boundingBox()
+  const behind = await touch.locator('.story-city a[href="#work"]').boundingBox()
   const panel = await nav.locator('#primary-sections').boundingBox()
   assert.ok(behind && panel && behind.y + behind.height / 2 > panel.y + panel.height)
   await touch.touchscreen.tap(behind.x + behind.width / 2, behind.y + behind.height / 2)
@@ -412,81 +454,85 @@ async function checkTabletAbout(touch) {
   }
 }
 
-async function checkSkylineMotion() {
-  const hero = page.locator('.hero')
-  const tower = hero.locator('.tower-model')
-  const getHeadlineBounds = () => hero.locator('h1').evaluate(heading => {
-    const rect = heading.getBoundingClientRect()
-    return [rect.left + scrollX, rect.top + scrollY, rect.width, rect.height]
-  })
-
+async function checkStoryMotion() {
+  const hero = page.locator('.city-story')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto(base)
   await hero.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
   await page.evaluate(() => document.fonts.ready)
-  const angle = () => tower.evaluate(model => getComputedStyle(model).transform)
-  const pause = hero.getByRole('button', { name: 'Pause tower rotation' })
-  await pause.waitFor()
-  const start = await angle()
-  await sampleSkylineShift(page, true)
-  assert.notEqual(await angle(), start, 'Tower must rotate without pointer input')
-  await pause.click()
-  await page.mouse.move(0, 0)
-  await page.waitForFunction(() => document.querySelector('.tower-model').getAnimations({ subtree: true })
-    .every(animation => !animation.pending && animation.playState === 'paused'))
-  const frozen = await angle()
-  await sampleSkylineShift(page, false)
-  assert.equal(await angle(), frozen, 'Tower moved while paused')
-  await hero.getByRole('button', { name: 'Resume tower rotation' }).press('Enter')
-  await sampleSkylineShift(page, true)
-  assert.notEqual(await angle(), frozen, 'Tower did not resume')
-  const headlineBounds = await getHeadlineBounds()
-  const bounds = await hero.boundingBox()
-  const y = bounds.y + bounds.height / 2
-  await page.mouse.move(bounds.x + 1, y)
-  const left = await sampleSkylineShift(page, false)
-  await page.mouse.move(bounds.x + bounds.width - 1, y)
-  const right = await sampleSkylineShift(page, false)
-  assert.ok(left * right < 0, 'Desktop pointer should produce a small shift in each direction')
-  assert.deepEqual(await getHeadlineBounds(), headlineBounds, 'Pointer input moved the headline')
-  await page.screenshot({ path: `${output}/skyline-active-desktop.png` })
+  const city = await checkChapter(page, 0)
+  assert.ok(await city.locator('.story-photo').isVisible())
+  assert.ok(await city.locator('.story-windows').isVisible())
+  assert.equal(await city.getByRole('link', { name: 'View listings' }).getAttribute('href'), '/opportunities')
+  assert.equal(await city.getByRole('link', { name: 'Explore property studies' }).getAttribute('href'), '#work')
+  const street = await checkCameraFrame(.086, .08, .4)
+  const tilt = await checkCameraFrame(.185, .85, 1)
+  assert.ok(tilt > street, 'Scrolling forward should advance the camera up the tower')
+  const reverse = await checkCameraFrame(.086, .08, .4)
+  assert.ok(Math.abs(reverse - street) < .05, 'Scrolling back should return to the same street view')
+  const properties = [
+    ['gyu-kaku', 'exterior-night', 'dining', 'gyu-kaku', 'View the offering'],
+    ['rush-creek', '014', '008', 'village-at-rush-creek', 'View leasing details'],
+  ]
+  for (const [i, [folder, exterior, alternate, id, label]] of properties.entries()) {
+    await scrollStory((i + 1.2) / 4)
+    const property = await checkChapter(page, i + 1)
+    assert.equal(await property.getByRole('link', { name: label }).getAttribute('href'), '/opportunities#' + id)
+    assert.deepEqual(await property.locator('img').evaluateAll(images => images.map(img => new URL(img.currentSrc).pathname)),
+      [exterior, alternate].map(file => '/images/' + folder + '/' + file + '.webp'))
+    const detail = property.locator('.story-detail')
+    assert.equal(await detail.evaluate(el => getComputedStyle(el).opacity), '0')
+    await scrollStory((i + 1.7) / 4)
+    assert.equal(await detail.evaluate(el => getComputedStyle(el).opacity), '1', 'The second photo should replace the first')
+  }
+  await scrollStory(1)
+  const bio = await checkChapter(page, 3)
+  assert.ok(await bio.getByRole('img', { name: 'Danilo Ojeda' }).isVisible())
+  assert.equal(await bio.getByRole('link', { name: 'Talk with me' }).getAttribute('href'), '#contact')
+  assert.equal(await bio.getByRole('link', { name: 'About Danilo' }).getAttribute('href'), '#record')
+  for (const i of [2, 1]) {
+    await scrollStory((i + .2) / 4)
+    const property = await checkChapter(page, i)
+    assert.equal(await property.locator('.story-detail').evaluate(el => getComputedStyle(el).opacity), '0')
+  }
+  await scrollStory(0)
+  await checkChapter(page, 0)
+  assert.ok(await city.locator('.story-photo').isVisible(), 'Reverse scrolling should restore the initial skyline')
+  await hero.getByRole('button', { name: 'For sale' }).press('Enter')
+  await checkChapter(page, 1)
+  await page.screenshot({ path: `${output}/story-sale-desktop.png` })
 
-  await page.mouse.move(0, 0)
-  await page.waitForFunction(() => {
-    const transform = getComputedStyle(document.querySelector('.skyline-photo picture')).transform
-    return transform === 'none' || Math.abs(new DOMMatrix(transform).m41) < 0.001
-  })
-  await page.evaluate(() => scrollTo(0, 200))
-  await sampleSkylineShift(page, true)
-  assert.deepEqual(await getHeadlineBounds(), headlineBounds, 'Scroll moved the headline relative to the document')
-  await page.evaluate(() => scrollTo(0, 0))
-
-  await page.mouse.move(bounds.x + 1, y)
-  await sampleSkylineShift(page, false)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.mouse.move(bounds.x + bounds.width - 1, y)
-  await sampleSkylineShift(page, true)
-  assert.equal(await tower.evaluate(model => model.getAnimations({ subtree: true }).length), 0, 'Reduced motion should stop the tower and its reflections')
-  assert.ok(await pause.isHidden())
+  await page.goto(base)
+  assert.ok(await hero.locator('.story-scroll').isHidden())
+  assert.ok(await city.locator('.story-photo').isVisible())
+  assert.ok(await city.locator('video.downtown-camera').evaluateAll(videos =>
+    videos.every(video => !video.checkVisibility({ opacityProperty: true, visibilityProperty: true }))),
+  'Reduced motion should hide the street video')
+  assert.equal(await hero.evaluate(el => el.getAnimations({ subtree: true }).length), 0)
+  assert.equal(await hero.evaluate(el => el.offsetHeight), await hero.locator('.story-stage').evaluate(el => el.offsetHeight))
+  await hero.getByRole('button', { name: 'About me' }).press('Space')
+  await checkChapter(page, 3)
+  assert.equal(await page.evaluate(() => scrollY), 0, 'Reduced motion should switch chapters in place')
 
   const touch = await browser.newPage({
     viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'no-preference',
   })
   try {
+    await touch.goto(base + '/es')
+    const steps = touch.locator('.story-nav button')
+    assert.equal(await steps.count(), 4)
+    for (const button of await steps.all()) await checkTouchTarget(button)
+    await touch.getByRole('button', { name: 'En alquiler' }).tap()
+    const lease = await checkChapter(touch, 2)
+    const leaseLink = lease.getByRole('link', { name: 'Ver detalles del alquiler' })
+    await checkTouchTarget(leaseLink)
+    assert.equal(await leaseLink.getAttribute('href'), '/es/opportunities#village-at-rush-creek')
+    await leaseLink.tap()
+    await touch.waitForURL(base + '/es/opportunities#village-at-rush-creek')
+    await touch.locator('#village-at-rush-creek .property-gallery').waitFor()
+    await checkWidth(touch)
     await touch.goto(base)
-    const touchHero = touch.locator('.hero')
-    await checkTouchTarget(touchHero.getByRole('button', { name: 'Pause tower rotation' }))
-    await touchHero.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
-    for (const image of await touchHero.locator('img').all()) {
-      await image.scrollIntoViewIfNeeded()
-      assert.equal(await touchHero.evaluate(hero => hero.scrollLeft), 0, 'The cropped hero photo shifted the page composition')
-    }
-    await touch.evaluate(() => scrollTo(0, 0))
-    await touch.touchscreen.tap(380, 200)
-    await touchHero.dispatchEvent('pointermove', { pointerType: 'touch', clientX: 380, clientY: 200 })
-    await sampleSkylineShift(touch, true)
-    await touch.evaluate(() => scrollTo(0, 150))
-    await sampleSkylineShift(touch, true)
     const nav = touch.getByRole('navigation', { name: 'Primary navigation' })
     const menu = nav.getByRole('button', { name: 'Menu', exact: true })
     await menu.tap()
@@ -504,12 +550,13 @@ async function checkSkylineMotion() {
 }
 
 async function checkHeroLayout(width) {
-  const heading = page.locator('.hero h1')
-  const portrait = page.locator('.hero').getByRole('img', { name: 'Danilo Ojeda', exact: true })
-  assert.ok(await portrait.isVisible(), `Danilo’s hero portrait is missing at ${width}px`)
-  await portrait.evaluate(image => image.decode())
+  const city = await checkChapter(page, 0)
+  const heading = city.getByRole('heading', { level: 1, name: /Danilo Ojeda/i })
+  assert.ok(await heading.isVisible())
+  assert.match(await city.locator('.story-photo').evaluate(img => img.currentSrc), /twin-cities-hero\.webp$/)
+  for (const link of await city.getByRole('link').all()) await checkTouchTarget(link)
   const headlineFits = await heading.evaluate(element => {
-    const bounds = element.closest('.hero').getBoundingClientRect()
+    const bounds = element.closest('.story-stage').getBoundingClientRect()
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (!node.textContent.trim() || node.parentElement.closest('.sr-only')) continue
@@ -522,10 +569,10 @@ async function checkHeroLayout(width) {
     return true
   })
   assert.ok(headlineFits, `Hero headline clipped at ${width}px`)
-  assert.ok(await heading.evaluate(element => getComputedStyle(element).fontFamily.includes('Anton') &&
-    [...document.fonts].some(face => face.family.includes('Anton') && face.status === 'loaded')),
+  assert.ok(await heading.evaluate(element => getComputedStyle(element).fontFamily.includes('Cormorant Garamond') &&
+    [...document.fonts].some(face => face.family.includes('Cormorant Garamond') && face.status === 'loaded')),
   'The local display font should render the hero heading')
-  await page.screenshot({ path: `${output}/navy-hero-${width}.png` })
+  await page.screenshot({ path: `${output}/story-hero-${width}.png` })
 }
 
 async function checkSiteAccess(width) {
@@ -672,7 +719,7 @@ try {
     assert.deepEqual(colors.tile, [248, 249, 250, 255], 'Interlock tile should be off-white')
     assert.deepEqual(colors.stem, [27, 54, 93, 255], 'Interlock initials should be navy')
   }
-  await checkSkylineMotion()
+  await checkStoryMotion()
   await page.keyboard.press('Tab')
   assert.equal(await page.locator(':focus').textContent(), 'Skip to content')
   await page.keyboard.press('Enter')
@@ -737,11 +784,11 @@ try {
     assert.equal(await homepageDeals.getByRole('link', { name: 'View all deals and searches' }).getAttribute('href'), '/opportunities')
     assert.equal(await homepageDeals.getByRole('link', { name: 'See search criteria' }).getAttribute('href'), '/opportunities#buyer-searches')
     assert.equal(await homepageDeals.getByRole('link', { name: 'View property & 3D tour' }).getAttribute('href'), '/opportunities#2524-nicollet')
-    assert.match(await page.locator('.skyline-photo img').evaluate(img => img.currentSrc),
-      width <= 650 ? /riverfront-hero-mobile\.webp$/ : /riverfront-hero\.webp$/)
     if (width === 390) await page.screenshot({ path: `${output}/mobile.png`, fullPage: true })
     await checkPrimaryNavigation(width)
     await checkContactOptions(width)
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+    await checkChapter(page, 0)
     await page.getByRole('link', { name: 'Explore property studies' }).click()
     for (const [id, target] of [
       ['burnsville-center', '44.74458,-93.28769'],

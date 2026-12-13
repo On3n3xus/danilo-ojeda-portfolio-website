@@ -1,0 +1,221 @@
+.portfolio {
+  --paper: #f8f3e9;
+  --brass: #e4c58e;
+  --story-dark: #080f1b;
+  --story-header: 84px;
+}
+.masthead {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  color: var(--paper);
+  background: var(--navy);
+  box-shadow: 0 1px var(--rule);
+}
+.masthead-inner, .masthead nav, .nav-sections, .masthead nav a, .nav-toggle {
+  display: flex;
+  align-items: center;
+}
+.masthead-inner { position: relative; justify-content: space-between; min-height: var(--story-header); gap: 14px; }
+.masthead nav { gap: 6px; }
+.masthead nav a, .nav-toggle {
+  justify-content: center;
+  min-height: 44px;
+  color: inherit;
+  font: 400 13px/1.3 var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 60px;
+}
+.masthead nav .header-contact {
+  padding: 0 18px;
+  gap: 12px;
+  background: var(--brass);
+  color: var(--story-dark);
+  font-weight: 700;
+}
+.masthead nav .header-contact:is(:hover, :focus-visible) { background: var(--paper); }
+.header-contact:is(:hover, :focus-visible) .arrow { translate: 2px -2px; }
+.nav-globe { stroke: currentColor; fill: none; stroke-width: 1.55; }
+.masthead .language-switch { gap: 8px; }
+.masthead .language-switch .nav-globe { color: var(--brass); }
+.masthead .nav-toggle, .nav-number, .nav-sections .arrow, .contact-label-short, .language-code { display: none; }
+
+/* Frosted desktop navigation, with a single moving highlight for mouse and keyboard. */
+@media (min-width: 1025px) {
+  .masthead nav {
+    padding: 5px;
+    background: linear-gradient(110deg, #ffffff0d, transparent 60%), #080f1bba;
+    border: 1px solid #f8f3e938;
+    border-radius: 60px;
+    box-shadow: 0 6px 22px #02050c24, inset 0 1px 0 #ffffff0d;
+    backdrop-filter: blur(20px);
+  }
+  .nav-sections { position: relative; isolation: isolate; }
+  .nav-sections::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    height: 100%;
+    width: var(--link-width, 0);
+    transform: translateX(var(--link-left, 0));
+    background: #f8f3e91a;
+    border-radius: 60px;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0;
+  }
+  .nav-sections[data-tracking]::before { opacity: 1; }
+  .masthead .nav-sections a {
+    position: relative;
+    padding: 0 clamp(10px, 1.05vw, 18px);
+    font-size: clamp(12px, .94vw, 14px);
+  }
+  .masthead .nav-sections a:is(:hover, :focus-visible, [aria-current]) { color: var(--brass); }
+  .nav-sections a[aria-current] { background: #e4c58e14; }
+  .nav-sections a[aria-current]::after {
+    content: "";
+    width: 16px;
+    height: 2px;
+    background: currentColor;
+    position: absolute;
+    bottom: 5px;
+    left: calc(50% - 8px);
+    border-radius: 2px;
+  }
+  .masthead .language-switch { margin-left: 5px; }
+  .masthead .language-switch::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 1px;
+    left: -3px;
+    background: #f8f3e945;
+  }
+  .masthead nav a:focus-visible { outline-offset: 1px; }
+  .masthead:lang(es) .nav-sections a { padding-inline: 10px; font-size: 13px; }
+  @media (max-width: 1399px) {
+    .masthead .brand { width: 185px; }
+    .masthead .wyn-brand { width: 105px; }
+    .masthead:lang(es) .nav-sections a { padding-inline: 9px; font-size: 12px; }
+  }
+  @media (max-width: 1199px) {
+    .masthead .brand { width: 155px; }
+    .masthead .wyn-brand { width: 86px; padding-left: 8px; }
+    .masthead .brand-pair { gap: 8px; }
+    .masthead nav .header-contact { font-size: 12px; padding-inline: 14px; gap: 8px; }
+    .masthead:lang(es) .nav-sections a { padding-inline: 6px; letter-spacing: -.015em; }
+    .masthead:lang(es) .language-switch { gap: 5px; }
+  }
+  @media (max-width: 1110px) {
+    .masthead:lang(es) .language-name { display: none; }
+    .masthead:lang(es) .language-code { display: inline; }
+  }
+}
+@media (max-width: 1399px) {
+  .contact-label-full { display: none; }
+  .contact-label-short { display: inline; }
+}
+
+/* Match the hero's four numbered chapters while leaving the contact link in reach. */
+@media (max-width: 1024px) {
+  .portfolio { --story-header: calc(72px + env(safe-area-inset-top)); }
+  .masthead-inner { padding-top: env(safe-area-inset-top); gap: 6px; }
+  .masthead .nav-toggle {
+    display: flex;
+    gap: 10px;
+    min-width: 44px;
+    border: 1px solid #f8f3e94d;
+    padding: 0 16px;
+    background: #080f1ba8;
+    backdrop-filter: blur(16px);
+    cursor: pointer;
+  }
+  .nav-toggle-icon { width: 18px; height: 14px; position: relative; }
+  .nav-toggle-icon::before, .nav-toggle-icon::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transform: translateY(-3px);
+  }
+  .nav-toggle-icon::after { transform: translateY(3px); }
+  .nav-toggle[aria-expanded="true"] { color: var(--brass); border-color: var(--brass); }
+  .nav-toggle[aria-expanded="true"] .nav-toggle-icon::before { transform: rotate(45deg); }
+  .nav-toggle[aria-expanded="true"] .nav-toggle-icon::after { transform: rotate(-45deg); }
+  .masthead:has(.nav-toggle[aria-expanded="true"])::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: #04091580;
+  }
+  .nav-sections {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: min(100%, 390px);
+    max-height: calc(100dvh - var(--story-header) - 10px - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px 20px;
+    background: linear-gradient(135deg, #f8f3e90c, transparent 64%), #080f1be8;
+    border: 1px solid #f8f3e93b;
+    backdrop-filter: blur(24px);
+    border-radius: 20px;
+    box-shadow: 0 18px 42px #03060b4a;
+  }
+  .nav-sections[data-open="true"] { display: block; }
+  .masthead .nav-sections a {
+    justify-content: flex-start;
+    min-height: clamp(54px, 8svh, 70px);
+    padding-block: 9px;
+    gap: 14px;
+    border-radius: 0;
+    white-space: normal;
+  }
+  .masthead .nav-sections a + a { border-top: 1px solid #f8f3e925; }
+  .masthead .nav-sections a:not(.language-switch) { font: 400 clamp(23px, 6.8vw, 29px)/1.05 "Cormorant Garamond", Georgia, serif; }
+  .masthead:lang(es) .nav-sections a:not(.language-switch) { font-size: clamp(20px, 5.8vw, 25px); line-height: 1.12; letter-spacing: -.012em; }
+  .nav-number { display: inline-block; color: var(--brass); font: 400 10px/1 var(--sans); letter-spacing: .1em; }
+  .nav-number::before { content: attr(data-index); }
+  .nav-sections .arrow { display: inline-block; margin-left: auto; color: var(--brass); font-size: 15px; }
+  .masthead .nav-sections a:is(:hover, :active, :focus-visible, [aria-current]) { color: var(--brass); }
+  .masthead .nav-sections a:focus-visible { outline-offset: 1px; }
+  .masthead .nav-sections .language-switch { min-height: 52px; gap: 10px; font-size: 14px; }
+  .masthead nav .header-contact { font-size: 12px; padding-inline: 15px; gap: 8px; }
+  @media (max-width: 520px) {
+    .masthead .nav-toggle { padding: 0; }
+    .nav-toggle-label { display: none; }
+  }
+  @media (max-width: 380px) {
+    .masthead nav .header-contact { padding-inline: 10px; }
+    .masthead .header-contact .arrow { display: none; }
+    .masthead nav { gap: 4px; }
+    .nav-sections { padding-inline: 15px; }
+    .masthead .nav-sections a { gap: 9px; }
+  }
+  @media (max-height: 480px) {
+    .nav-sections { padding-block: 4px; }
+    .masthead .nav-sections a, .masthead .nav-sections .language-switch { min-height: 45px; }
+    .masthead .nav-sections a:not(.language-switch) { font-size: 22px; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-sections::before { transition: transform 220ms ease-out, width 220ms ease-out, opacity 130ms; }
+  .nav-toggle-icon::before, .nav-toggle-icon::after { transition: transform 200ms ease; }
+  .masthead nav a { transition: color 160ms, background-color 160ms; }
+  .masthead .header-contact .arrow { transition: translate 220ms ease-out; }
+  @media (max-width: 1024px) {
+    .nav-sections[data-open="true"] { animation: menu-open 200ms ease-out; }
+  }
+}
+@keyframes menu-open {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}

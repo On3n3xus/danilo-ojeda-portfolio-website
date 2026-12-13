@@ -7,10 +7,6 @@ import SkylineHero from "./SkylineHero";
 
 const copy = {
   en: {
-    title: ["Commercial", "Real estate"],
-    byline: "WYN Group · Twin Cities, MN",
-    deck: "I evaluate Twin Cities properties for owners, investors, and businesses choosing their next space.",
-    studiesAction: "Explore property studies",
     about: "About Danilo",
     pathways: "Property and space inquiries",
     owner: "I have a property",
@@ -29,10 +25,6 @@ const copy = {
     team: "Meet the WYN Group team",
   },
   es: {
-    title: ["Inmuebles", "comerciales"],
-    byline: "WYN Group · Minneapolis y Saint Paul, MN",
-    deck: "Evalúo propiedades en el área de Minneapolis y Saint Paul para propietarios, inversionistas y empresas que buscan su próximo local.",
-    studiesAction: "Ver estudios de propiedades",
     about: "Sobre Danilo",
     pathways: "Consultas sobre propiedades y espacios",
     owner: "Tengo una propiedad",
@@ -64,26 +56,7 @@ export default function PortfolioHome({ lang }: { lang: Language }) {
   const t = copy[lang];
   return (
     <>
-      <section className="hero" aria-labelledby="hero-title">
-        <SkylineHero lang={lang} />
-        <div className="portrait-orbit" aria-hidden="true" />
-        <figure className="hero-portrait">
-          <picture>
-            <source type="image/avif" srcSet="/danilo-headshot-320.avif 320w, /danilo-headshot-640.avif 640w, /danilo-headshot-960.avif 960w" sizes="(max-width: 620px) 68vw, 36vw" />
-            <img src="/danilo-headshot-640.webp" alt="Danilo Ojeda" width="640" height="1803" fetchPriority="high" />
-          </picture>
-        </figure>
-        <div className="container hero-content">
-          <p className="hero-byline"><span aria-hidden="true" />{t.byline}</p>
-          <h1 id="hero-title"><span className="sr-only">Danilo Ojeda | Twin Cities </span><span>{t.title[0]}</span> <span>{t.title[1]}</span></h1>
-          <p className="hero-deck">{t.deck}</p>
-          <div className="hero-actions">
-            <a className="hero-button" href="#work">{t.studiesAction}<span className="arrow northeast" aria-hidden="true" /></a>
-            <a className="hero-secondary" href="#record">{t.about}<span className="arrow down" aria-hidden="true" /></a>
-          </div>
-        </div>
-        <p className="portrait-credit"><span>Danilo Ojeda</span>WYN Group</p>
-      </section>
+      <SkylineHero lang={lang} />
 
       <nav className="container client-paths" aria-label={t.pathways}>
         <a href="#client-search"><strong>{t.owner}</strong><small>{t.ownerHint}</small><span className="arrow down" aria-hidden="true" /></a>

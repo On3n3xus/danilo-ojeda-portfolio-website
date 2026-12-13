@@ -3,6 +3,7 @@ import { pageHref, type Language } from "../language";
 
 export default function LanguageSwitch({ path, lang, icon }: { path: string; lang: Language; icon?: ReactNode }) {
   const other = lang === "en" ? "es" : "en";
+  const label = other === "es" ? "Español" : "English";
   const [suffix, setSuffix] = useState("");
   useEffect(() => {
     const sync = () => setSuffix(window.location.search + window.location.hash);
@@ -12,9 +13,11 @@ export default function LanguageSwitch({ path, lang, icon }: { path: string; lan
   }, []);
 
   return (
-    <a className="language-switch" lang={other} hrefLang={other}
+    <a className="language-switch" lang={other} hrefLang={other} aria-label={label}
       href={pageHref(path, other) + suffix}>
-      {icon}{other === "es" ? "Español" : "English"}
+      {icon}
+      <span className="language-name">{label}</span>
+      {icon && <span aria-hidden="true" className="language-code">{other.toUpperCase()}</span>}
     </a>
   );
 }

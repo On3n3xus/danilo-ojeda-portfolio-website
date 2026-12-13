@@ -1,161 +1,335 @@
-.hero-photo.skyline-photo { overflow: hidden; }
-
-/* The tower and the riverfront share a horizon. Fade the model into the
-   distant buildings before the river, independently of the portrait. */
-.tower-view {
-  position: absolute;
-  z-index: -2;
-  top: 6%;
-  left: 54.5%;
-  font-size: .9vw;
-  width: 14em;
-  height: 70%;
-  opacity: .65;
-  transform: translateX(-50%);
-  perspective: 86em;
-  perspective-origin: 50% 78%;
-  mask-image: linear-gradient(var(--navy) 40%, transparent 96%);
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("/fonts/cormorant-garamond.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
 }
-.tower-model, .tower-tier {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-}
-.tower-model {
-  --quarter: 11s;
-  --turn: calc(4 * var(--quarter)) linear infinite;
-  --start: -4s;
-  transform: rotateY(-33deg);
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("/fonts/cormorant-garamond-italic.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
 }
 
-/* Four elevations per setback. The upper floors extend just inside the
-   tier below them so the stepped roofline stays closed as the tower turns. */
-.tower-tier {
-  width: calc(2 * var(--radius));
-  margin-inline: auto;
+/* Overlay the opening shot, then return to the solid site header. */
+.portfolio:has(.city-story) > .masthead { margin-bottom: calc(-1 * var(--story-header)); }
+.portfolio:has(.city-story:not([data-cover="false"])) > .masthead {
+  background: linear-gradient(to bottom, #060d19ed, #060d196b 62%, #060d1900);
+  box-shadow: none;
 }
-.tower-crown { --radius: 2.15em; top: 7%; height: 10%; }
-.tower-upper { --radius: 2.95em; top: 13%; height: 14%; }
-.tower-middle { --radius: 3.55em; top: 22%; height: 32%; }
-.tower-base { --radius: 4.05em; top: 49%; }
-.tower-tier > span {
-  --side: 0;
-  position: absolute;
-  inset: 0;
-  transform: rotateY(calc(var(--side) * 90deg)) translateZ(var(--radius));
-  backface-visibility: hidden;
+
+.city-story {
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --edge: max(5vw, 18px);
+  --bottom: max(16px, env(safe-area-inset-bottom));
+  height: 460svh;
+  background: var(--story-dark);
+  color: var(--paper);
+}
+.story-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 320px;
   overflow: hidden;
-  background: linear-gradient(70deg, var(--navy) 25%, #42576c 59%, #7089a2 78%, #273949);
+  isolation: isolate;
 }
-.tower-tier > :nth-child(2) { --side: 1; }
-.tower-tier > :nth-child(3) { --side: 2; }
-.tower-tier > :nth-child(4) { --side: 3; }
-.tower-tier > span::before, .tower-tier > span::after {
-  content: "";
+.city-story :focus-visible { outline-color: var(--paper); }
+.story-scene, .story-view, .story-scene::after, .story-photo, .story-windows {
   position: absolute;
   inset: 0;
 }
-.tower-tier > span::before {
-  inset-inline: -40%;
-  background: linear-gradient(112deg, transparent, #95a8b7 28%, #dbe4ed 49%, #72879b 65%, transparent);
-  opacity: .12;
+.story-scene {
+  --travel: 0;
+  --caption: 1;
+  --reveal: 0;
+  isolation: isolate;
+  background: var(--story-dark);
+  overflow: hidden;
 }
-.tower-tier > span:first-child::before { opacity: .9; }
-.tower-tier > span::after {
-  background: url("/images/tower-glass.svg") center top / 4em 5em;
-  box-shadow: inset .12em 0 .04em var(--surface), inset -.1em 0 var(--base),
-              inset 0 .12em var(--base), inset 0 .26em var(--navy);
+.story-scene:not(:first-child) { visibility: hidden; }
+.story-scene::after {
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(0deg, #060c16f7, transparent 36%, transparent 75%, #070c1773),
+              linear-gradient(90deg, #050c19e8, #060d1bb3 30%, transparent 76%);
 }
-.tower-crown > span::after {
-  background: repeating-linear-gradient(90deg, var(--surface) 0 .11em, transparent .11em .32em);
+.story-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(calc(1 + .18 * var(--travel)));
+  transform-origin: 56% 52%;
 }
-.tower-toggle {
+.story-city { --push: 0; --street: 0; }
+.story-city::after {
+  background: linear-gradient(180deg, #070e1d9c, #08152a13 28%, #03091259 40%, #050b17c9 72%, #060d18fa);
+}
+.story-city .story-photo {
+  object-position: 44% 40%;
+  transform-origin: 46% 31%;
+  transform: scale(calc(1.03 + 1.65 * var(--push)));
+  filter: saturate(.76);
+}
+.downtown-camera {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: var(--street);
+  pointer-events: none;
+}
+
+/* The two glass edges move past the camera sooner than the skyline. */
+.story-windows {
+  perspective: 105vw;
+  mask-image: linear-gradient(transparent, black 19%, black 65%, transparent);
+  transform: scale(calc(1 + var(--push) * 3));
+}
+.story-windows span {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -4%;
+  width: 13%;
+  background: linear-gradient(104deg, #060b15c2, #131e324a 69%, #edd5a519 72%, #111c30ae);
+  border-right: 1px solid #edc89485;
+  box-shadow: 4px 0 #151a21, 5px 0 #8e7353, 13px 0 #0b1018, 14px 0 #504633;
+  transform: rotateY(24deg);
+  transform-origin: right center;
+}
+.story-windows span:last-child {
+  left: auto;
+  right: -4%;
+  transform-origin: center;
+  transform: scaleX(-1) rotateY(24deg);
+}
+.story-intro, .story-caption, .story-scroll, .story-nav {
   position: absolute;
   z-index: 1;
-  display: none;
-  top: 12px;
-  right: max(4%, calc((100% - 1312px) / 2));
-  width: 44px;
-  height: 44px;
-  padding: 6px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
+}
+.story-intro {
+  bottom: 21%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  opacity: var(--caption);
+}
+.story-intro h1 { scale: calc(1 - .16 * var(--street)); }
+.story-location, .story-scroll, .story-nav button {
+  font: 400 11px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .18em;
+}
+.story-location {
+  color: var(--brass);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.story-intro .story-location {
+  justify-content: center;
+  text-shadow: 0 1px 5px #03060e;
+  transform: translateY(calc(var(--street) * 1.6svh));
+}
+.story-location span + span { display: inline-flex; align-items: center; gap: 16px; }
+.story-location span + span::before { content: ""; width: 38px; height: 1px; background: currentColor; }
+.city-story h1 {
+  margin: 1.3vw 0 .8vw;
+  font: 400 min(12vw, 21svh)/.94 var(--serif);
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+.story-links { display: flex; align-items: center; gap: clamp(22px, 3vw, 54px); }
+.story-intro .story-links { justify-content: center; }
+.city-story a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--paper);
+  font-size: 14px;
+  text-decoration: none;
+}
+.city-story a .arrow { color: var(--brass); }
+.city-story a:hover { color: var(--brass); }
+.story-scroll, .story-nav button {
   cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
 }
-.tower-toggle svg {
+.story-scroll {
+  left: 50%;
+  bottom: max(10%, 75px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--brass);
+  font-size: 10px;
+  opacity: var(--caption);
+  white-space: nowrap;
+}
+.story-scroll .arrow { font-size: 17px; }
+.story-scroll:hover { color: var(--paper); }
+.story-detail {
+  opacity: var(--reveal);
+  transform: scale(calc(1 + var(--reveal) * .07 + var(--travel) * .04));
+}
+.story-photo[hidden] { display: none; }
+.story-photo[hidden] + .story-detail { opacity: 1; }
+.story-caption {
+  left: var(--edge);
+  top: clamp(calc(var(--story-header) + 24px), 23svh, 280px);
+  width: min(46%, 660px);
+  transform: translateY(calc((1 - var(--caption)) * 18px - (var(--travel) * 2vh)));
+  opacity: var(--caption);
+}
+.city-story h2 {
+  font: 400 clamp(48px, min(6.3vw, 12svh), 108px)/.96 var(--serif);
+  letter-spacing: -.03em;
+  color: var(--paper);
+  margin: 18px 0 22px;
+}
+.city-story h2 em { display: block; font-weight: 500; color: var(--brass); }
+.story-caption h2 + p {
+  max-width: 39ch;
+  font-size: clamp(15px, 1.12vw, 18px);
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+.story-caption a { border-bottom: 1px solid #e4c58ea8; margin-top: 20px; }
+.story-broker {
+  background: linear-gradient(90deg, #081222, #0a14277a), url("/images/twin-cities-hero.webp") center / cover;
+}
+.story-broker::after { background: linear-gradient(0deg, #080f1b, #080f1b19 38%, transparent); }
+.story-portrait {
+  position: absolute;
+  width: min(45vw, 66svh);
+  top: 6%;
+  right: 7%;
+  transform: scale(calc(.97 + .055 * var(--travel)));
+  transform-origin: center 25%;
+  mask-image: linear-gradient(90deg, transparent, black 14%, black 86%, transparent),
+              linear-gradient(black 69%, transparent 99%);
+  mask-composite: intersect;
+}
+.story-portrait picture {
   display: block;
-  width: 100%;
-  padding: 6px;
-  border-radius: 50%;
-  border: 1px solid var(--rule);
-  background: color-mix(in srgb, var(--base) 82%, transparent);
-  fill: var(--navy);
+  aspect-ratio: 480/718;
+  mask: url("/images/danilo-portrait-mask.svg") center top / 100% 100% no-repeat;
 }
-.tower-toggle:hover svg { background: var(--base); }
-
-/* The content stops expanding at 1440px, but the heading grows until
-   1587px. Keep the model in the space left between it and the portrait. */
-@media (min-width: 1440px) {
-  .tower-view {
-    left: calc(50% + clamp(65px, 16vw - 165px, 89px));
-    font-size: clamp(8px, 62px - 3.4vw, 13px);
-  }
+.story-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.story-nav {
+  bottom: var(--bottom);
+  left: var(--edge);
+  right: var(--edge);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
 }
-@media (max-width: 960px) {
-  .tower-view { font-size: .7vw; left: 53%; top: 10%; opacity: .53; }
+.story-nav button {
+  position: relative;
+  text-align: left;
+  color: #dbdce0;
+  font-size: 10px;
+  letter-spacing: .14em;
 }
-@media (min-width: 651px) and (max-width: 800px) {
-  .tower-view { left: 93%; height: 54%; }
+.story-nav button span { margin-right: 10px; color: var(--brass); }
+.story-nav button:is([aria-current], :hover) { color: var(--brass); }
+.story-nav button::before, .story-nav button::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: #f4efe64d;
+}
+.story-nav button::after {
+  background: var(--brass);
+  height: 2px;
+  transform-origin: left;
+  transform: scaleX(var(--fill, 0));
+}
+.story-nav button[aria-current]::after { transform: scaleX(max(.085, var(--fill, 0))); }
+@media (prefers-reduced-motion: no-preference) {
+  .story-intro h1 { animation: name-arrival 1.25s cubic-bezier(.18,.62,.24,1); }
+  @keyframes name-arrival { from { opacity: .15; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+}
+@media (max-width: 800px) {
+  .story-caption { width: 70%; }
+  .story-nav button { font-size: 9px; }
+  .story-broker .story-caption { width: 47%; }
+  .story-broker h2 { font-size: clamp(37px, 6vw, 48px); }
+  .story-portrait { right: 1%; width: 49vw; top: 16%; }
 }
 @media (max-width: 650px) {
-  .tower-view { font-size: .72vw; left: calc(59% + 18px); top: max(48px, 10vw); height: 43vw; opacity: .37; }
-  .tower-toggle { top: 0; right: 0; padding: 5px 5px 11px 11px; }
+  .city-story { --edge: max(20px, 5vw); --bottom: max(12px, env(safe-area-inset-bottom)); }
+  .story-city .story-photo { object-position: 44% center; }
+  .story-windows span { width: 8%; box-shadow: 2px 0 #151a21, 3px 0 #9e8059, 7px 0 #0b1018; }
+  .story-intro { bottom: 24%; }
+  .story-location { font-size: 10px; letter-spacing: .14em; }
+  .story-intro .story-location { flex-direction: column; gap: 5px; }
+  .story-location span + span::before { display: none; }
+  .city-story h1 { font-size: min(22.8vw, 13svh); line-height: .86; margin: 26px auto 22px; max-width: 6em; }
+  .story-links { gap: 18px; }
+  .city-story a { gap: 7px; font-size: 12px; }
+  .story-scroll { bottom: max(13%, 76px); font-size: 9px; }
+  .story-nav { gap: 7px; }
+  .story-nav button { text-align: center; letter-spacing: .04em; font-size: clamp(9px, 2.4vw, 11px); }
+  .story-nav button span { display: none; }
+  .story-scene:not(.story-city)::after {
+    background: linear-gradient(0deg, #050c18 3%, #050c18db 34%, #060c1890 56%, transparent 80%, #060c187c);
+  }
+  .story-caption, .story-broker .story-caption { top: auto; bottom: 14%; width: calc(100% - var(--edge) * 2); }
+  .city-story h2 { font-size: clamp(40px, 7svh, 62px); margin: 10px 0 16px; }
+  .story-caption h2 + p { font-size: 14px; line-height: 1.5; }
+  .story-caption a { margin-top: 10px; }
+  .story-portrait { right: 50%; top: 6%; width: min(80vw, 40svh); translate: 50% 0; }
+  .story-broker h2, .story-broker h2 em { display: inline; font-size: min(9vw, 5.6svh); }
+  .story-broker .story-location { margin-bottom: 8px; }
+  .story-broker h2 + p { margin-top: 10px; }
+  .story-property .story-photo {
+    object-position: center 0;
+    height: 80%;
+    mask-image: linear-gradient(black 66%, transparent 100%);
+  }
+  .story-property .story-detail { object-position: 57% center; }
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .tower-toggle { display: block; }
-  .tower-view { --playback: paused; }
-  .tower-view[data-spinning="true"] { --playback: running; }
-  .tower-model { animation: tower-spin var(--turn) var(--start) var(--playback); }
-  /* Offset each reflection a quarter turn so the light stays on the
-     same side of the skyline, including when a new facade comes into view. */
-  .tower-tier > span::before {
-    animation: tower-reflection var(--turn) var(--playback);
-    animation-delay: calc(var(--start) + (var(--side) - 4) * var(--quarter));
-  }
-  @keyframes tower-spin {
-    from { transform: rotateY(0turn); }
-    to { transform: rotateY(-1turn); }
-  }
-  @keyframes tower-reflection {
-    0%, 100% { opacity: .65; transform: translateX(-13%); }
-    12% { opacity: .93; transform: translateX(7%); }
-    25% { opacity: .55; transform: translateX(22%); }
-    75%, 87% { opacity: .1; transform: translateX(-22%); }
-  }
+@media (max-width: 375px) {
+  .story-links { gap: 12px; }
+  .city-story a { font-size: 11px; }
+  .city-story h2 { font-size: 38px; }
 }
-
-@supports (animation-timeline: view()) {
-  @media (min-width: 651px) and (prefers-reduced-motion: no-preference) {
-    .hero { view-timeline-name: --riverfront; }
-    .skyline-photo img {
-      animation: riverfront-exit 1ms linear both;
-      animation-timeline: --riverfront;
-      animation-range: exit 0% exit 100%;
-    }
-    @keyframes riverfront-exit {
-      from { scale: 1; }
-      to { scale: 1.03; }
-    }
-  }
+@media (max-height: 640px) {
+  .story-scroll { display: none; }
+  .story-intro { bottom: 19%; }
+  .story-caption, .story-broker .story-caption { top: auto; bottom: 16%; }
+  .city-story h2 { margin: 6px 0 8px; font-size: clamp(32px, 7svh, 42px); }
+  .story-caption h2 + p { font-size: 13px; }
+  .story-caption a { margin-top: 5px; }
+  .story-broker h2, .story-broker h2 em { display: inline; font-size: min(8vw, 6svh); }
+  .story-broker .story-location { display: none; }
 }
-
-@media (min-width: 651px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .hero-photo.skyline-photo picture {
-    left: -22px;
-    width: calc(100% + 44px);
-    transform: translateX(var(--skyline-shift, 0px));
-    transition: transform 180ms ease-out;
-  }
+@media (prefers-reduced-motion: reduce), (max-height: 479px), (scripting: none) {
+  .city-story { height: auto; }
+  .story-stage { position: relative; }
+  .story-scroll, .downtown-camera { display: none; }
+}
+@media (scripting: none) {
+  .story-nav { display: none; }
+  .portfolio:has(.city-story) > .masthead { position: relative; }
+}
+@media (max-height: 479px) {
+  .story-nav { --bottom: max(5px, env(safe-area-inset-bottom)); }
+  .story-caption, .story-broker .story-caption { bottom: 17%; width: 56%; }
+  .story-caption h2 + p { display: none; }
+  .story-portrait { width: 40svh; top: 15%; right: 10%; translate: none; }
+  .city-story h1 { font-size: min(12vw, 19svh); margin: 8px auto; max-width: none; }
+  .story-intro .story-location { flex-direction: row; gap: 12px; font-size: 9px; }
+  .story-location span + span::before { display: block; width: 16px; }
 }
