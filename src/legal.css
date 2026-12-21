@@ -4,32 +4,32 @@
   color: var(--ink);
   font: 400 1rem/1.55 var(--sans, Inter, Arial, sans-serif);
 }
-.policy-shell a { color: var(--navy); text-underline-offset: .23em; }
+.policy-shell a { color: var(--wyn-red-deep); text-underline-offset: .23em; }
 .policy-shell a:hover { text-decoration: underline; }
 .policy-shell a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .policy-shell .policy-wrap { max-width: 1192px; padding-inline: clamp(20px, 5vw, 60px); margin-inline: auto; }
-.policy-shell .policy-bar, .policy-shell .policy-footer { background: var(--navy); color: var(--base); }
+.policy-shell .policy-bar, .policy-shell .policy-footer { background: var(--wyn-red); color: var(--base); }
 .policy-shell :is(.policy-bar, .policy-footer) a { color: inherit; }
-.policy-shell .policy-bar { border-bottom: 1px solid var(--on-navy-rule); }
+.policy-shell .policy-bar { border-bottom: 1px solid var(--on-brand-rule); }
 .policy-shell .policy-nav,
 .policy-shell .policy-footer .policy-wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .policy-shell .policy-nav { min-height: 76px; flex-wrap: wrap; }
 .policy-shell .policy-actions { display: flex; align-items: center; flex-wrap: wrap; column-gap: clamp(12px, 2vw, 24px); }
 .policy-shell .policy-actions .language-switch { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
 .policy-shell .brand { width: 180px; }
-.policy-shell .wyn-brand { border-color: var(--on-navy-rule); }
+.policy-shell .wyn-brand { border-color: var(--on-brand-rule); }
 .policy-shell .policy-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: .875rem; font-weight: 700; text-decoration: none; }
-.policy-shell .policy-skip { position: fixed; z-index: 5; top: 10px; left: 12px; padding: 10px 16px; background: var(--navy); color: var(--base); transform: translateY(-200%); }
+.policy-shell .policy-skip { position: fixed; z-index: 5; top: 10px; left: 12px; padding: 10px 16px; background: var(--wyn-red); color: var(--base); transform: translateY(-200%); }
 .policy-shell .policy-skip:focus { transform: none; }
 
 .policy-shell .policy-head { padding-block: clamp(28px, 4vw, 48px); background: var(--surface); border-bottom: 1px solid var(--rule); }
-.policy-shell .policy-head h1 { margin: 0; font: 400 clamp(2.5rem, 6vw, 5rem)/1.02 var(--display, "Arial Narrow", Arial, sans-serif); letter-spacing: -.035em; text-transform: uppercase; color: var(--navy); }
+.policy-shell .policy-head h1 { margin: 0; font: 400 clamp(2.5rem, 6vw, 5rem)/1.02 var(--display, "Arial Narrow", Arial, sans-serif); letter-spacing: -.035em; text-transform: uppercase; color: var(--wyn-red-deep); }
 .policy-shell .policy-head p { max-width: 56ch; margin: 14px 0 8px; font-size: clamp(1rem, 2vw, 1.1rem); line-height: 1.6; }
 .policy-shell .policy-head time { color: var(--ink); font-size: .85rem; }
 .policy-shell .policy-columns { display: grid; grid-template-columns: minmax(155px, 225px) minmax(0, 1fr); column-gap: clamp(20px, 4vw, 48px); align-items: start; padding-block: clamp(20px, 4vw, 48px); }
 .policy-shell .policy-index { position: sticky; top: 24px; }
-.policy-shell .policy-index h2 { margin: 0 0 14px; color: var(--navy); font: 700 1rem/1.4 var(--sans, Arial, sans-serif); }
-.policy-shell .policy-index a { display: block; padding-block: 5px; font-size: .875rem; text-decoration: none; color: var(--navy); }
+.policy-shell .policy-index h2 { margin: 0 0 14px; color: var(--wyn-red-deep); font: 700 1rem/1.4 var(--sans, Arial, sans-serif); }
+.policy-shell .policy-index a { display: block; padding-block: 5px; font-size: .875rem; text-decoration: none; color: var(--wyn-red-deep); }
 .policy-shell .policy-index a:hover { text-decoration: underline; }
 .policy-shell .policy-index-mobile { display: none; }
 .policy-shell .policy-copy {
@@ -38,11 +38,11 @@
 }
 .policy-shell .policy-copy section { scroll-margin-top: 24px; }
 .policy-shell .policy-copy section + section { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--rule); }
-.policy-shell .policy-copy h2 { margin: 0 0 12px; font: 700 clamp(1.45rem, 2.5vw, 1.9rem)/1.2 var(--sans, Arial, sans-serif); letter-spacing: -.035em; color: var(--navy); }
-.policy-shell .policy-copy h3 { margin: 18px 0 4px; color: var(--navy); font: 700 1rem/1.5 var(--sans, Arial, sans-serif); }
+.policy-shell .policy-copy h2 { margin: 0 0 12px; font: 700 clamp(1.45rem, 2.5vw, 1.9rem)/1.2 var(--sans, Arial, sans-serif); letter-spacing: -.035em; color: var(--wyn-red-deep); }
+.policy-shell .policy-copy h3 { margin: 18px 0 4px; color: var(--wyn-red-deep); font: 700 1rem/1.5 var(--sans, Arial, sans-serif); }
 .policy-shell .policy-copy p { margin: 0; line-height: 1.7; }
 .policy-shell .policy-copy p + p { margin-top: 12px; }
-.policy-shell .policy-footer { padding-block: 28px; border-top: 1px solid var(--on-navy-rule); }
+.policy-shell .policy-footer { padding-block: 28px; border-top: 1px solid var(--on-brand-rule); }
 .policy-shell .policy-footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
 .policy-shell .policy-footer nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
 
@@ -54,7 +54,7 @@
   .policy-shell .policy-index { position: static; margin-bottom: 12px; }
   .policy-shell .policy-index-desktop { display: none; }
   .policy-shell .policy-index-mobile { display: block; }
-  .policy-shell .policy-index-mobile summary { min-height: 44px; padding-block: 10px; cursor: pointer; color: var(--navy); font-weight: 700; }
+  .policy-shell .policy-index-mobile summary { min-height: 44px; padding-block: 10px; cursor: pointer; color: var(--wyn-red-deep); font-weight: 700; }
   .policy-shell .policy-index nav { columns: 2; column-gap: 18px; }
   .policy-shell .policy-index a { display: flex; align-items: center; min-height: 44px; break-inside: avoid; }
   .policy-shell .policy-footer .policy-wrap { align-items: flex-start; flex-direction: column; gap: 16px; }

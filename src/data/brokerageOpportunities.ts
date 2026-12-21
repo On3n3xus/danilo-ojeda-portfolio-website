@@ -54,6 +54,9 @@ export type PropertyMedia = typeof nicollet | typeof gyuKaku;
 
 const deals: {
   kind: "business" | "business-and-property" | "property" | "lease";
+  location: string;
+  businessPrice?: number;
+  sizeRange?: [number, number];
   id?: string;
   property?: PropertyMedia;
   gallery?: PropertyMedia["photos"];
@@ -63,6 +66,7 @@ const deals: {
 }[] = [
   {
     kind: "property",
+    location: "Minneapolis, MN",
     property: nicollet,
     contact: "Jay Mawas",
     url: "https://sales.wyngroup.com/2524-nicollet-avenue",
@@ -83,6 +87,7 @@ const deals: {
   },
   {
     kind: "business-and-property",
+    location: "Minneapolis, MN",
     property: gyuKaku,
     contact: "Eli Renn",
     url: "https://sales.wyngroup.com/eli-gyu-kaku-minnesota-acquisition",
@@ -105,6 +110,8 @@ const deals: {
   },
   {
     kind: "lease",
+    location: "Maple Grove, MN",
+    sizeRange: [1200, 15000],
     id: "village-at-rush-creek",
     gallery: [
       { file: "002", width: 1600, height: 1066, en: "Retail building exterior", es: "Exterior del edificio comercial" },
@@ -134,6 +141,8 @@ const deals: {
   },
   {
     kind: "business",
+    location: "Twin Cities metro, MN",
+    businessPrice: 800000,
     contact: "Eli Renn",
     url: "https://sales.wyngroup.com/eli-nail-supply-distributor-minnesota-acquisition",
     copy: {

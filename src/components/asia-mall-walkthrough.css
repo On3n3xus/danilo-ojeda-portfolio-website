@@ -24,7 +24,7 @@
 }
 .walk-view-bar { justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
 .walk-view-bar p, .walk-caption, .walk-sources { font-size: 13px; line-height: 1.55; color: var(--ink); }
-.walkthrough button { font: inherit; color: var(--navy); cursor: pointer; }
+.walkthrough button { font: inherit; color: var(--wyn-red-deep); cursor: pointer; }
 .walk-view-buttons button, .walk-controls button, .walk-stops button {
   min-height: 44px;
   padding: 6px 12px;
@@ -34,11 +34,11 @@
   font-size: 14px;
   line-height: 1.35;
 }
-.walkthrough button:hover:not(:disabled, .walk-pin) { border-color: var(--navy); }
+.walkthrough button:hover:not(:disabled, .walk-pin) { border-color: var(--wyn-red-deep); }
 .walk-view-buttons button[aria-pressed="true"], .walk-controls button[aria-pressed="true"], .walk-stops button[aria-pressed="true"] {
   color: var(--base);
-  background: var(--navy);
-  border-color: var(--navy);
+  background: var(--wyn-red);
+  border-color: var(--wyn-red-deep);
 }
 .walk-view-buttons button[aria-pressed="true"] { font-weight: 700; }
 .walkthrough button:disabled { cursor: default; opacity: .72; }
@@ -121,7 +121,7 @@
 .walk-face-west { right: 100%; transform-origin: right; transform: rotateY(90deg); }
 
 .walk-route polyline { fill: none; stroke: var(--base); stroke-width: 4; stroke-dasharray: 9 8; stroke-linecap: round; }
-.walk-plane .walk-route polyline { stroke: var(--navy); stroke-width: 5; }
+.walk-plane .walk-route polyline { stroke: var(--wyn-red); stroke-width: 5; }
 .walk-flat { position: relative; width: 100%; }
 .walk-flat img { width: 100%; height: auto; }
 .walk-overhead img { aspect-ratio: 1000 / 625; filter: saturate(.73) brightness(.87); }
@@ -151,21 +151,21 @@
   aspect-ratio: 1;
   border: 2px solid var(--base);
   border-radius: 50%;
-  background: var(--navy);
+  background: var(--wyn-red);
   color: var(--base);
   box-shadow: 0 2px 5px color-mix(in srgb, var(--ink) 60%, transparent);
   font: 700 13px/1 var(--sans);
 }
 .walk-pin[aria-pressed="true"] { z-index: 3; }
-.walk-pin[aria-pressed="true"] span { background: var(--base); color: var(--navy); outline: 3px solid var(--navy); outline-offset: 1px; }
-.walk-pin:focus-visible { outline: 3px solid var(--navy); outline-offset: 1px; }
+.walk-pin[aria-pressed="true"] span { background: var(--base); color: var(--wyn-red-deep); outline: 3px solid var(--wyn-red); outline-offset: 1px; }
+.walk-pin:focus-visible { outline: 3px solid var(--wyn-red); outline-offset: 1px; }
 .walk-pin small {
   position: absolute;
   bottom: 100%;
   width: max-content;
   border-radius: 4px;
   padding: 4px 7px;
-  background: var(--navy);
+  background: var(--wyn-red);
   color: var(--base);
   font: 700 11px/1.2 var(--sans);
   pointer-events: none;
@@ -196,14 +196,14 @@
   width: 25px;
   height: 25px;
   border-radius: 50%;
-  background: var(--navy);
+  background: var(--wyn-red);
   color: var(--base);
   font-size: 14px;
 }
-.walk-stops button[aria-pressed="true"] span { color: var(--navy); background: var(--base); font-weight: 700; }
-.walk-guide .walk-note { margin-top: 14px; padding: 14px; border-left: 2px solid var(--navy); background: var(--base); line-height: 1.55; }
+.walk-stops button[aria-pressed="true"] span { color: var(--wyn-red-deep); background: var(--base); font-weight: 700; }
+.walk-guide .walk-note { margin-top: 14px; padding: 14px; border-left: 2px solid var(--wyn-red); background: var(--base); line-height: 1.55; }
 .walk-sources { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 5px; }
-.walk-sources a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 3px; color: var(--navy); }
+.walk-sources a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 3px; color: var(--wyn-red-deep); }
 @media (max-width: 760px) {
   .walk-layout { grid-template-columns: 1fr; }
 }

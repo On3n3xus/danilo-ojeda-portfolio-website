@@ -2,11 +2,14 @@ import type { Language } from "../language";
 
 export const emailAddress = "danilo@wyngroup.com";
 
+export function inquiryBody(prompts: readonly string[], lang: Language) {
+  return [lang === "es" ? "Hola, Danilo:" : "Hi Danilo,", "", ...prompts, ""].join("\r\n");
+}
+
 export function inquiryEmail(subject: string, prompts: readonly string[] = [], lang: Language = "en") {
   const url = `mailto:${emailAddress}?subject=${encodeURIComponent(subject)}`;
   if (prompts.length === 0) return url;
-  const body = [lang === "es" ? "Hola, Danilo:" : "Hi Danilo,", "", ...prompts, ""].join("\r\n");
-  return `${url}&body=${encodeURIComponent(body)}`;
+  return `${url}&body=${encodeURIComponent(inquiryBody(prompts, lang))}`;
 }
 
 export const ownerInquiry = inquiryEmail("Twin Cities investment property inquiry", [

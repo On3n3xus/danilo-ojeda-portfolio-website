@@ -1,0 +1,84 @@
+.about-section {
+  background: radial-gradient(ellipse at 74% 24%, var(--wyn-red-deep), #581d20 49%, #211516 84%);
+  color: var(--paper);
+}
+.portfolio #record.about-section { scroll-margin-top: var(--story-header); }
+.about-layout {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  position: relative;
+  overflow: clip;
+}
+.broker-portrait {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+}
+.broker-portrait picture {
+  display: block;
+  aspect-ratio: 480 / 718;
+  mask: url("/images/danilo-portrait-mask.svg") center top / 100% 100% no-repeat;
+}
+.broker-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.about-copy {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  padding-block: clamp(44px, 5vw, 86px);
+}
+.about-role {
+  color: var(--brass);
+  font-size: clamp(15px, 1.3vw, 20px);
+  line-height: 1.4;
+}
+.about-copy h2 {
+  margin: clamp(24px, 3vw, 44px) 0;
+  font: 400 min(12vw, 173px)/.84 var(--serif);
+  color: #fffdf8;
+  letter-spacing: -.055em;
+  text-transform: uppercase;
+}
+.about-copy .surname { display: block; margin-left: .74em; }
+.about-intro {
+  max-width: 44ch;
+  font: 400 clamp(17px, 1.44vw, 22px)/1.6 var(--sans);
+  text-wrap: pretty;
+}
+.about-background { background: #1c1011ab; }
+.about-background .container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7vw;
+  padding-block: clamp(28px, 4vw, 60px);
+}
+.about-background p { font-size: clamp(15px, 1.2vw, 18px); line-height: 1.7; text-wrap: pretty; }
+.about-background .text-link { color: var(--brass); font-size: 14px; }
+.about-background .text-link:hover { color: var(--paper); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .about-copy h2:hover {
+    background: radial-gradient(circle 145px at var(--spot-x, 50%) var(--spot-y, 50%), var(--brass), #fffdf8);
+    background-clip: text;
+    color: transparent;
+  }
+}
+@media (max-width: 960px) {
+  .about-copy .cover-actions { gap: 8px; }
+  .about-copy .cover-actions a { padding: 11px 13px; font-size: 13px; }
+  .about-intro { font-size: 16px; }
+}
+@media (max-width: 700px) {
+  .about-section { background: radial-gradient(ellipse 75% 43% at 50% 18%, var(--wyn-red-deep), #211516); }
+  .container.about-layout { display: block; width: 100%; }
+  .broker-portrait { margin: 0 auto; width: min(74%, 330px); }
+  .about-copy {
+    position: relative;
+    margin-top: max(-34vw, -150px);
+    padding: min(20vw, 96px) var(--page-inset) 30px;
+    background: linear-gradient(transparent, #211516eb 34%, #211516 76%);
+  }
+  .about-copy h2 { font-size: 16.4vw; line-height: 1; margin: 9px 0 16px; text-transform: none; }
+  .about-copy .surname { display: inline; margin: 0; }
+  .about-copy .cover-actions a { font-size: clamp(12px, 3.5vw, 15px); padding-inline: 11px; }
+  .about-background .container { border-top: 1px solid var(--on-brand-rule); grid-template-columns: 1fr; gap: 20px; }
+}

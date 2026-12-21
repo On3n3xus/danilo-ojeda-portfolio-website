@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import AIWork from "./components/AIWork";
+import { MobileContactBar } from "./components/BrokerageContact";
 import BrokerageOpportunities from "./components/BrokerageOpportunities";
 import LanguageSwitch from "./components/LanguageSwitch";
 import PortfolioBrand from "./components/PortfolioBrand";
@@ -70,6 +71,7 @@ function PortfolioPage({ path, lang }: { path: keyof typeof portfolioPages; lang
           </nav>
         </div>
       </footer>
+      <MobileContactBar lang={lang} />
     </div>
   );
 }

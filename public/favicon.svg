@@ -14,7 +14,7 @@
     </mask>
   </defs>
   <path fill="#F8F9FA" d="M0 0h64v64H0z"/>
-  <g fill="#1B365D">
+  <g fill="#DB2327">
     <use href="#do-letter-d" mask="url(#do-d-cut)"/>
     <use href="#do-letter-o" mask="url(#do-o-cut)"/>
   </g>

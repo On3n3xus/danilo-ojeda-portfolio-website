@@ -1,10 +1,13 @@
 import { wynListings } from "../data/wynListings";
 import { track } from "@vercel/analytics";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { pageHref, type Language } from "../language";
 import { inquiryEmail } from "../data/brokerageContact";
 import { getClientSearches, getCurrentDeals, type PropertyMedia } from "../data/brokerageOpportunities";
 import PropertyGallery from "./PropertyGallery";
+import DealsHero from "./DealsHero";
+import DealFilters from "./DealFilters";
+import { allDeals, locationOf, matchesDeal } from "../data/dealFilters";
 
 type LanguageProps = { lang?: Language };
 
@@ -244,35 +247,77 @@ function ClientSearches({ lang = "en" }: LanguageProps) {
 
 export default function BrokerageOpportunities({ lang = "en" }: LanguageProps) {
   const es = lang === "es";
+  const [filters, setFilters] = useState(allDeals);
   const availabilityEmail = es
     ? inquiryEmail("Disponibilidad de oportunidades con WYN Group", ["Anuncio o tipo de propiedad que me interesa:", "Mi pregunta:", "Mi plazo:"], lang)
     : inquiryEmail("WYN Group deal availability", ["Offering or type of property I’m interested in:", "My question:", "My timing:"]);
   const featuredDeals = getCurrentDeals(lang);
+  const total = featuredDeals.length + wynListings.length;
+  const locations = [...new Set([...featuredDeals, ...wynListings].map(locationOf))].sort();
   const groups = [
     { id: "for-sale", title: es ? "Inmuebles en venta" : "Properties for sale", deals: featuredDeals.filter(deal => deal.kind === "property" || deal.kind === "business-and-property"), transaction: "sale" },
     { id: "for-lease", title: es ? "Espacios en alquiler" : "Spaces for lease", deals: featuredDeals.filter(deal => deal.kind === "lease"), transaction: "lease" },
-    { id: "businesses", title: es ? "Negocios en venta" : "Businesses for sale", deals: featuredDeals.filter(deal => deal.kind === "business"), transaction: null },
-  ] as const;
+    {
+      id: "businesses",
+      title: es ? "Negocios en venta" : "Businesses for sale",
+      transaction: "business",
+      // Show mixed deals once in the full list and in both filtered searches.
+      deals: featuredDeals.filter(deal => deal.kind === "business" ||
+        (filters.transaction === "business" && deal.kind === "business-and-property")),
+    },
+  ];
+  const visibleGroups = groups
+    .filter(group => !filters.transaction || group.transaction === filters.transaction)
+    .map(group => ({
+      ...group,
+      deals: group.deals.filter(deal => matchesDeal(deal, filters)),
+      listings: wynListings.filter(listing => listing.transaction === group.transaction && matchesDeal(listing, filters)),
+    }))
+    .filter(group => group.deals.length || group.listings.length);
+  const shown = visibleGroups.reduce((count, group) => count + group.deals.length + group.listings.length, 0);
   const propertyTypes = { Retail: "Comercio", Office: "Oficina", Land: "Terreno", "Commercial space": "Local comercial" } as const;
+
+  function revealListing(id: string) {
+    if (document.getElementById(id)) return;
+    setFilters(allDeals);
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+  }
+
+  // Returning to a bookmarked property can require restoring a filtered-out card.
+  useEffect(() => {
+    function followListing() {
+      const id = window.location.hash.slice(1);
+      const isListing = getCurrentDeals(lang).some(deal => (deal.property?.id ?? deal.id) === id);
+      if (isListing || ["for-sale", "for-lease", "businesses"].includes(id)) revealListing(id);
+    }
+    window.addEventListener("hashchange", followListing);
+    return () => window.removeEventListener("hashchange", followListing);
+  }, [lang]);
+
+  function search(transaction: string, location: string) {
+    setFilters({ ...allDeals, transaction, location });
+    const results = document.getElementById("available-properties");
+    results?.focus({ preventScroll: true });
+    results?.scrollIntoView();
+  }
+
   return (
     <>
-      <header className="opportunity-hero">
-        <picture aria-hidden="true">
-          <source media="(max-width: 650px)" srcSet="/images/twin-cities-hero-mobile.webp" />
-          <img src="/images/twin-cities-hero.webp" alt="" width="2080" height="920" />
-        </picture>
-        <div className="container">
-          <p className="hero-byline"><span aria-hidden="true" />{es ? "Ciudades Gemelas, Minnesota" : "Twin Cities, Minnesota"}</p>
-          <h1 id="opportunities-title">{es ? "Oportunidades y " : "Deals & "}<span>{es ? "búsquedas" : "client searches"}</span></h1>
-        </div>
-      </header>
+      <DealsHero lang={lang} featured={featuredDeals.find(deal => deal.id === "village-at-rush-creek")}
+        locations={locations} onSearch={search} onOpenFeatured={() => revealListing("village-at-rush-creek")} />
       <div className="container opportunity-content">
-        <section id="available-properties" aria-labelledby="available-properties-title">
+        <section id="available-properties" tabIndex={-1} aria-labelledby="available-properties-title">
           <div className="deals-intro">
             <h2 id="available-properties-title">{es ? "Oportunidades con WYN" : "Current WYN deals"}</h2>
             <a className="text-link" href={availabilityEmail}>{es ? "Consultar disponibilidad" : "Ask about availability"} <span className="arrow northeast" aria-hidden="true" /></a>
           </div>
-          {groups.map(group => (
+          <DealFilters lang={lang} locations={locations} filters={filters} onChange={setFilters} total={total} shown={shown} />
+          {shown === 0 && (
+            <p className="deals-no-results">
+              {es ? "No hay anuncios que coincidan. Prueba otra zona o amplía el rango." : "No matching listings. Try another location or widen your range."}
+            </p>
+          )}
+          {visibleGroups.map(group => (
             <section className="deal-listing-group" key={group.id} id={group.id} aria-labelledby={group.id + "-title"}>
               <h3 id={group.id + "-title"}>{group.title}</h3>
               <div className="deal-grid">
@@ -299,7 +344,7 @@ export default function BrokerageOpportunities({ lang = "en" }: LanguageProps) {
                     </article>
                   );
                 })}
-                {wynListings.filter(listing => listing.transaction === group.transaction).map(listing => (
+                {group.listings.map(listing => (
                   <article className="deal-card" key={listing.address + listing.title}>
                     <p className="deal-category">{es ? propertyTypes[listing.type] : listing.type}</p>
                     <h4>{listing.title}</h4>

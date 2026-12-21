@@ -10,10 +10,11 @@ if (!root) {
   throw new Error("Missing application root");
 }
 
+const localPreview = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
 const content = (
   <StrictMode>
     <App urlPath={window.location.pathname} />
-    <Analytics />
+    {!localPreview && <Analytics />}
   </StrictMode>
 );
 

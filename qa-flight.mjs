@@ -77,6 +77,29 @@ async function checkCurrentDeals(compact) {
   }
 }
 
+async function checkListingFilters() {
+  const preview = page.locator('.deal-preview')
+  await preview.getByRole('button', { name: 'Reference plan' }).click()
+  assert.equal(await preview.locator('img').getAttribute('src'), '/images/rush-creek/005.webp')
+  await preview.getByRole('button', { name: 'Reference plan' }).press('ArrowRight')
+  assert.equal(await preview.locator('img').getAttribute('src'), '/images/rush-creek/014.webp')
+  const filters = page.locator('.deals-filters')
+  const cards = page.locator('#available-properties .deal-card')
+  assert.equal(await cards.count(), 21)
+  await filters.locator('[name="transaction"]').selectOption('lease')
+  assert.equal(await cards.count(), 12)
+  await filters.locator('[name="location"]').selectOption('Maple Grove, MN')
+  assert.equal(await cards.count(), 1)
+  await filters.locator('[name="minSize"]').fill('15001')
+  assert.equal(await cards.count(), 0)
+  await filters.getByRole('button', { name: 'Clear filters' }).click()
+  await filters.locator('[name="maxPrice"]').fill('349999')
+  assert.equal(await cards.count(), 1)
+  assert.match(await cards.innerText(), /1146 Payne Ave/)
+  await filters.getByRole('button', { name: 'Clear filters' }).click()
+  assert.equal(await cards.count(), 21)
+}
+
 async function checkPropertyGallery() {
   for (const [lang, width] of [['', 1440], ['/es', 320]]) {
     await page.setViewportSize({ width, height: 900 })
@@ -131,7 +154,7 @@ async function checkPrimaryNavigation(width) {
   const nav = page.getByRole('navigation', { name: 'Primary navigation' })
   const toggle = nav.getByRole('button', { name: 'Menu', exact: true })
   const compact = width <= 1024
-  const contact = nav.getByRole('link', { name: compact ? 'Contact' : 'Discuss a property', exact: true })
+  const contact = nav.getByRole('link', { name: 'Contact', exact: true })
   const sectionLinks = [
     ['Property studies', '#work'], ['About', '#record'],
   ]
@@ -177,6 +200,7 @@ async function checkPrimaryNavigation(width) {
   await page.getByRole('heading', { level: 1, name: 'Deals & client searches' }).waitFor()
   await checkWidth()
   await checkCurrentDeals(compact)
+  await checkListingFilters()
   for (const [label, name, subject, prompt] of [
     ['Current WYN deals', /^Ask about availability$/, /availability/i, /offering|property/i],
     ['Buyer searches', /^Send a property for sale/, /buyer/i, /price/i],
@@ -250,22 +274,34 @@ async function checkContactOptions(width) {
     await checkTouchTarget(email)
     await checkTouchTarget(phone)
   }
-  const paths = [
-    ['Evaluate a property', 'Twin Cities investment property inquiry', [/address/i, /decision/i, /timing/i], '#burnsville-center'],
-    ['Find a space', 'Twin Cities space requirement inquiry', [/business|intended use/i, /preferred area/i, /square footage/i, /move.in/i], '#asia-mall'],
-  ]
-  for (const [name, subject, prompts, study] of paths) {
-    assert.ok(await section.getByRole('heading', { name, exact: true }).isVisible())
-    const link = section.getByRole('link', { name, exact: true })
-    if (width <= 800) await checkTouchTarget(link)
-    const href = await link.getAttribute('href')
-    assert.equal(await page.locator(`${study} .study-contact`).getAttribute('href'), href)
-    const url = new URL(href)
-    assert.equal(url.protocol, 'mailto:')
-    assert.equal(url.pathname, 'danilo@wyngroup.com')
-    assert.equal(url.searchParams.get('subject'), subject)
-    for (const prompt of prompts) assert.match(url.searchParams.get('body'), prompt)
+  const form = section.locator('.inquiry-form')
+  await form.waitFor()
+  const bar = page.locator('.mobile-contact-bar')
+  assert.equal(await bar.isVisible(), width <= 650)
+  if (width <= 650) {
+    assert.equal(await bar.locator('a').count(), 3)
+    for (const link of await bar.locator('a').all()) await checkTouchTarget(link)
+    assert.equal(await bar.locator('a').last().getAttribute('href'), '/#contact')
   }
+  const choice = form.locator('[name="intent"]')
+  assert.equal(await choice.count(), 4)
+  for (const role of ['buyer', 'seller', 'landlord', 'tenant']) {
+    await form.locator('label').filter({ has: page.locator('[value="' + role + '"]') }).click()
+    assert.equal(await form.locator('[name="intent"]:checked').inputValue(), role)
+    await form.locator('[name="location"]:enabled').fill('Saint Paul')
+    await form.locator('[name="use"]:enabled').fill(role + ' & café')
+  }
+  await form.locator('[name="name"]').fill('Preview')
+  await form.locator('[name="email"]').fill('test@example.com')
+  await form.locator('[type="submit"]').click()
+  const review = section.locator('.inquiry-review')
+  const draft = new URL(await review.locator('a').getAttribute('href'))
+  assert.equal(draft.protocol, 'mailto:')
+  assert.equal(draft.pathname, 'danilo@wyngroup.com')
+  assert.match(draft.searchParams.get('body'), /tenant & café/)
+  assert.doesNotMatch(draft.searchParams.get('body'), /landlord & café/)
+  await review.getByRole('button', { name: 'Edit details' }).click()
+  assert.equal(await form.locator('[name="location"]:enabled').inputValue(), 'Saint Paul')
   await checkWidth()
   if (width === 390) await section.screenshot({ path: `${output}/contact-options-390.png` })
 }
@@ -327,11 +363,12 @@ async function checkAIWork() {
     assert.ok(await link.isVisible())
     assert.equal(await link.getAttribute('href'), url)
   }
-  const disclosure = section.locator('details')
-  assert.equal(await disclosure.getAttribute('open'), null)
-  await disclosure.locator('summary').focus()
-  await page.keyboard.press('Enter')
-  assert.ok(await disclosure.locator('video').isVisible())
+  const activeProject = section.locator('.ai-strip button[aria-pressed="true"]')
+  assert.equal(await activeProject.getAttribute('aria-controls'), 'wyn-intelligence')
+  await section.getByRole('button', { name: 'Next project' }).click()
+  await section.locator('[aria-controls="microcommit"][aria-pressed="true"]').waitFor()
+  await section.getByRole('button', { name: 'Previous project' }).click()
+  await section.locator('[aria-controls="wyn-intelligence"][aria-pressed="true"]').waitFor()
   const videos = await section.locator('video').all()
   assert.equal(videos.length, 2)
   for (const video of videos) {
@@ -353,46 +390,29 @@ async function checkAIWork() {
     await video.getAttribute('aria-label'), { timeout: 5000 })
     await video.evaluate(element => element.pause())
   }
-  await disclosure.locator('summary').click()
-  assert.equal(await disclosure.getAttribute('open'), null)
 }
 
-async function checkChapter(target, index) {
-  const story = target.locator('.city-story')
-  await target.waitForFunction(i => {
-    const scene = document.querySelectorAll('.story-scene')[i]
-    const button = document.querySelectorAll('.story-nav button')[i]
-    return button?.getAttribute('aria-current') === 'step' && !scene.inert &&
-      getComputedStyle(scene).visibility === 'visible' && Number(getComputedStyle(scene).opacity) > .99
-  }, index, { timeout: 5000 })
-  assert.equal(await story.locator('.story-nav button[aria-current]').count(), 1)
-  assert.equal(await story.locator('.story-scene:not([inert])').count(), 1)
-  return story.locator('.story-scene').nth(index)
-}
-
-async function scrollStory(position) {
+async function scrollCover(position) {
   await page.locator('.city-story').evaluate(async (story, progress) => {
-    const runway = story.offsetHeight - story.querySelector('.story-stage').offsetHeight
-    if (runway <= 0) throw new Error('Expected scrollable story')
-    scrollTo({ top: scrollY + story.getBoundingClientRect().top + progress * runway, behavior: 'instant' })
+    scrollTo({ top: story.offsetHeight * progress, behavior: 'instant' })
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   }, position)
-  const stage = await page.locator('.story-stage').boundingBox()
-  assert.ok(Math.abs(stage.y) < 1, 'Story stage should stay pinned during its scroll sequence')
+  const cover = await page.locator('.city-story').boundingBox()
+  assert.ok(Math.abs(cover.y + cover.height * position) <= 1, 'Cover should scroll with the page')
 }
 
 async function checkCameraFrame(position, min, max) {
-  await scrollStory(position)
-  const city = await checkChapter(page, 0)
+  await scrollCover(position)
+  const city = page.locator('.city-story')
   // A seek can finish several frames after the scroll handler has run.
   await page.waitForFunction(([low, high]) => {
-    const video = document.querySelector('.story-city video.downtown-camera')
+    const video = document.querySelector('.city-story video.downtown-camera')
     if (!video || video.readyState < 2 || video.seeking || !Number.isFinite(video.duration)) return false
     const progress = video.currentTime / video.duration
     return progress >= low && progress <= high && Number(getComputedStyle(video).opacity) > .95
   }, [min, max], { timeout: 10000 })
   const video = city.locator('video.downtown-camera')
-  assert.ok(await video.isVisible(), 'The downtown camera should be visible in the opening chapter')
+  assert.ok(await video.isVisible(), 'The downtown camera should be visible in the skyline cover')
   return video.evaluate(async el => {
     if (!el.muted || !el.playsInline || !el.paused) throw new Error('The camera should be silent, inline and scroll-controlled')
     const time = el.currentTime
@@ -410,7 +430,7 @@ async function checkRotatedPhone(touch) {
   await menu.tap()
   assert.equal(await menu.getAttribute('aria-expanded'), 'true')
   // Tapping over a link behind the open menu should only dismiss the dropdown.
-  const behind = await touch.locator('.story-city a[href="#work"]').boundingBox()
+  const behind = await touch.locator('.city-story a[href="#work"]').boundingBox()
   const panel = await nav.locator('#primary-sections').boundingBox()
   assert.ok(behind && panel && behind.y + behind.height / 2 > panel.y + panel.height)
   await touch.touchscreen.tap(behind.x + behind.width / 2, behind.y + behind.height / 2)
@@ -460,72 +480,45 @@ async function checkStoryMotion() {
   await page.goto(base)
   await hero.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())))
   await page.evaluate(() => document.fonts.ready)
-  const city = await checkChapter(page, 0)
-  assert.ok(await city.locator('.story-photo').isVisible())
-  assert.ok(await city.locator('.story-windows').isVisible())
-  assert.equal(await city.getByRole('link', { name: 'View listings' }).getAttribute('href'), '/opportunities')
-  assert.equal(await city.getByRole('link', { name: 'Explore property studies' }).getAttribute('href'), '#work')
-  const street = await checkCameraFrame(.086, .08, .4)
-  const tilt = await checkCameraFrame(.185, .85, 1)
+  assert.ok(await hero.locator('.story-photo').isVisible())
+  assert.equal(await hero.getByRole('link', { name: 'View listings' }).getAttribute('href'), '/opportunities')
+  assert.equal(await hero.getByRole('link', { name: 'Discuss my property' }).getAttribute('href'), '#owner-contact')
+  assert.equal(await hero.getByRole('link', { name: 'Explore property studies' }).getAttribute('href'), '#work')
+  const street = await checkCameraFrame(.34, .08, .4)
+  const tilt = await checkCameraFrame(.72, .85, 1)
   assert.ok(tilt > street, 'Scrolling forward should advance the camera up the tower')
-  const reverse = await checkCameraFrame(.086, .08, .4)
+  const reverse = await checkCameraFrame(.34, .08, .4)
   assert.ok(Math.abs(reverse - street) < .05, 'Scrolling back should return to the same street view')
-  const properties = [
-    ['gyu-kaku', 'exterior-night', 'dining', 'gyu-kaku', 'View the offering'],
-    ['rush-creek', '014', '008', 'village-at-rush-creek', 'View leasing details'],
-  ]
-  for (const [i, [folder, exterior, alternate, id, label]] of properties.entries()) {
-    await scrollStory((i + 1.2) / 4)
-    const property = await checkChapter(page, i + 1)
-    assert.equal(await property.getByRole('link', { name: label }).getAttribute('href'), '/opportunities#' + id)
-    assert.deepEqual(await property.locator('img').evaluateAll(images => images.map(img => new URL(img.currentSrc).pathname)),
-      [exterior, alternate].map(file => '/images/' + folder + '/' + file + '.webp'))
-    const detail = property.locator('.story-detail')
-    assert.equal(await detail.evaluate(el => getComputedStyle(el).opacity), '0')
-    await scrollStory((i + 1.7) / 4)
-    assert.equal(await detail.evaluate(el => getComputedStyle(el).opacity), '1', 'The second photo should replace the first')
-  }
-  await scrollStory(1)
-  const bio = await checkChapter(page, 3)
+  await scrollCover(0)
+  assert.ok(await hero.locator('.story-photo').isVisible())
+  const feature = hero.locator('.skyline-feature a')
+  const next = hero.getByRole('button', { name: 'Next featured property' })
+  assert.equal(await feature.getAttribute('href'), '/opportunities#village-at-rush-creek')
+  await next.press('Enter')
+  assert.equal(await feature.getAttribute('href'), '/opportunities#gyu-kaku')
+  await next.press('Space')
+  assert.equal(await feature.getAttribute('href'), '/opportunities#village-at-rush-creek')
+  const bio = page.locator('#record')
   assert.ok(await bio.getByRole('img', { name: 'Danilo Ojeda' }).isVisible())
   assert.equal(await bio.getByRole('link', { name: 'Talk with me' }).getAttribute('href'), '#contact')
-  assert.equal(await bio.getByRole('link', { name: 'About Danilo' }).getAttribute('href'), '#record')
-  for (const i of [2, 1]) {
-    await scrollStory((i + .2) / 4)
-    const property = await checkChapter(page, i)
-    assert.equal(await property.locator('.story-detail').evaluate(el => getComputedStyle(el).opacity), '0')
-  }
-  await scrollStory(0)
-  await checkChapter(page, 0)
-  assert.ok(await city.locator('.story-photo').isVisible(), 'Reverse scrolling should restore the initial skyline')
-  await hero.getByRole('button', { name: 'For sale' }).press('Enter')
-  await checkChapter(page, 1)
-  await page.screenshot({ path: `${output}/story-sale-desktop.png` })
-
+  await hero.getByRole('link', { name: 'Discuss my property' }).click()
+  await page.locator('.inquiry-form [value="seller"]:checked').waitFor({ state: 'attached' })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(base)
-  assert.ok(await hero.locator('.story-scroll').isHidden())
-  assert.ok(await city.locator('.story-photo').isVisible())
-  assert.ok(await city.locator('video.downtown-camera').evaluateAll(videos =>
-    videos.every(video => !video.checkVisibility({ opacityProperty: true, visibilityProperty: true }))),
-  'Reduced motion should hide the street video')
+  assert.ok(await hero.locator('.story-photo').isVisible())
+  assert.ok(await hero.locator('video.downtown-camera').isHidden())
   assert.equal(await hero.evaluate(el => el.getAnimations({ subtree: true }).length), 0)
-  assert.equal(await hero.evaluate(el => el.offsetHeight), await hero.locator('.story-stage').evaluate(el => el.offsetHeight))
-  await hero.getByRole('button', { name: 'About me' }).press('Space')
-  await checkChapter(page, 3)
-  assert.equal(await page.evaluate(() => scrollY), 0, 'Reduced motion should switch chapters in place')
-
+  assert.equal(await hero.evaluate(el => el.offsetHeight), page.viewportSize().height)
   const touch = await browser.newPage({
     viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'no-preference',
   })
   try {
     await touch.goto(base + '/es')
-    const steps = touch.locator('.story-nav button')
-    assert.equal(await steps.count(), 4)
-    for (const button of await steps.all()) await checkTouchTarget(button)
-    await touch.getByRole('button', { name: 'En alquiler' }).tap()
-    const lease = await checkChapter(touch, 2)
-    const leaseLink = lease.getByRole('link', { name: 'Ver detalles del alquiler' })
+    const nextFeature = touch.getByRole('button', { name: 'Siguiente propiedad destacada' })
+    await checkTouchTarget(nextFeature)
+    await nextFeature.tap()
+    await nextFeature.tap()
+    const leaseLink = touch.locator('.skyline-feature a')
     await checkTouchTarget(leaseLink)
     assert.equal(await leaseLink.getAttribute('href'), '/es/opportunities#village-at-rush-creek')
     await leaseLink.tap()
@@ -550,13 +543,13 @@ async function checkStoryMotion() {
 }
 
 async function checkHeroLayout(width) {
-  const city = await checkChapter(page, 0)
+  const city = page.locator('.city-story')
   const heading = city.getByRole('heading', { level: 1, name: /Danilo Ojeda/i })
   assert.ok(await heading.isVisible())
-  assert.match(await city.locator('.story-photo').evaluate(img => img.currentSrc), /twin-cities-hero\.webp$/)
+  assert.match(await city.locator('.story-photo').evaluate(img => img.currentSrc), /twin-cities-hero(-mobile)?\.webp$/)
   for (const link of await city.getByRole('link').all()) await checkTouchTarget(link)
   const headlineFits = await heading.evaluate(element => {
-    const bounds = element.closest('.story-stage').getBoundingClientRect()
+    const bounds = element.closest('.city-story').getBoundingClientRect()
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (!node.textContent.trim() || node.parentElement.closest('.sr-only')) continue
@@ -668,7 +661,7 @@ async function checkSpanishPages() {
     await checkWidth()
   }
   await page.goto(base + '/es/opportunities#matching-property-title')
-  await page.getByRole('form').getByLabel('Dirección de la propiedad').waitFor()
+  await page.locator('.matching-property').getByLabel('Dirección de la propiedad').waitFor()
   assert.equal(await page.locator('a.language-switch').first().getAttribute('href'), '/opportunities#matching-property-title')
 }
 
@@ -701,6 +694,8 @@ try {
   const logo = page.getByRole('banner').getByRole('link', { name: 'Danilo Ojeda, home' }).locator('img')
   assert.equal(await logo.getAttribute('src'), '/brand/danilo-ojeda-on-dark.svg')
   await logo.evaluate(image => image.decode())
+  assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#DB2327')
+  assert.equal(await page.locator('.city-story .cover-actions a').first().evaluate(link => getComputedStyle(link).backgroundColor), 'rgb(219, 35, 39)')
   const brandColors = await logo.evaluate(async lockup => {
     const favicon = new Image()
     favicon.src = document.querySelector('link[rel="icon"]').href
@@ -717,7 +712,7 @@ try {
   })
   for (const colors of brandColors) {
     assert.deepEqual(colors.tile, [248, 249, 250, 255], 'Interlock tile should be off-white')
-    assert.deepEqual(colors.stem, [27, 54, 93, 255], 'Interlock initials should be navy')
+    assert.deepEqual(colors.stem, [219, 35, 39, 255], 'Interlock initials should use WYN red')
   }
   await checkStoryMotion()
   await page.keyboard.press('Tab')
@@ -762,7 +757,7 @@ try {
   await page.getByRole('link', { name: 'About', exact: true }).click()
   assert.equal(new URL(page.url()).hash, '#record')
   await checkAIWork()
-  await page.getByRole('link', { name: 'Discuss a property', exact: true }).click()
+  await page.getByRole('link', { name: 'Contact', exact: true }).click()
   await page.waitForURL(`${base}/#contact`)
   await checkContactOptions(1440)
   await page.getByRole('link', { name: 'Image credits' }).click()
@@ -788,7 +783,6 @@ try {
     await checkPrimaryNavigation(width)
     await checkContactOptions(width)
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
-    await checkChapter(page, 0)
     await page.getByRole('link', { name: 'Explore property studies' }).click()
     for (const [id, target] of [
       ['burnsville-center', '44.74458,-93.28769'],
@@ -802,6 +796,12 @@ try {
       assert.ok(url.pathname.startsWith('/web/@' + target + ','))
       assert.equal(await card.locator('.study-image img:visible').getAttribute('src'), '/images/' + id + '-front-aerial.webp')
       await checkTouchTarget(link)
+      const map = card.locator('.study-map')
+      await card.locator('.study-map-open').click()
+      await map.locator('.study-pin').nth(1).click()
+      assert.equal(await map.locator('.study-map-notes button').nth(1).getAttribute('aria-pressed'), 'true')
+      await page.keyboard.press('Escape')
+      assert.ok(await map.isHidden())
     }
     await checkSiteAccess(width)
     await page.locator('#asia-mall .study-details > summary').click()
@@ -823,14 +823,14 @@ try {
     const policyLogo = page.getByRole('banner').getByRole('link', { name: 'Danilo Ojeda, home' }).locator('img')
     assert.equal(await policyLogo.getAttribute('src'), '/brand/danilo-ojeda-on-dark.svg')
     await policyLogo.evaluate(image => image.decode())
-    if (route === 'privacy') await page.screenshot({ path: `${output}/navy-privacy-390.png` })
+    if (route === 'privacy') await page.screenshot({ path: `${output}/wyn-red-privacy-390.png` })
     await checkWidth()
   }
 
   await checkSpanishPages()
   await checkPropertyGallery()
   assert.deepEqual(errors, [])
-  console.log('Passed mobile and desktop navigation, standalone deals and AI pages, legacy links, landscape touch navigation, tablet layout, contact prompts, tap targets, hero motion, navy and off-white branding, property studies, AI walkthroughs, site access, and legal routes.')
+  console.log('Passed mobile and desktop navigation, standalone deals and AI pages, legacy links, landscape touch navigation, tablet layout, contact prompts, tap targets, hero motion, WYN red and off-white branding, property studies, AI walkthroughs, site access, and legal routes.')
 } finally {
   await browser.close()
 }

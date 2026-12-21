@@ -1,5 +1,7 @@
+import { useRef, useState } from "react";
 import { inquiryEmail, ownerInquiry, ownerInquiryEs, tenantInquiry, tenantInquiryEs } from "../data/brokerageContact";
 import type { Language } from "../language";
+import "./study-map.css";
 
 const studies = [
   {
@@ -9,6 +11,24 @@ const studies = [
     city: "Burnsville, MN",
     image: "/images/burnsville-center-front-aerial.webp",
     imageAlt: "Burnsville Center’s north entrance tower and the parking lot leading to Entrance 4, seen from above",
+    imageCaption: "April 2025",
+    landmarks: [
+      {
+        x: 47, y: 45,
+        en: { label: "Entrance 4", note: "If construction closed this entrance, how far would customers have to walk to reach the nearest open door?" },
+        es: { label: "Entrada 4", note: "Si las obras cerraran esta entrada, ¿cuánto tendrían que caminar los clientes hasta la puerta abierta más cercana?" },
+      },
+      {
+        x: 29, y: 76,
+        en: { label: "Shared parking", note: "Check the parking agreements before counting any of these stalls as potential building sites." },
+        es: { label: "Estacionamiento compartido", note: "Revisaría los acuerdos de estacionamiento antes de contar con este terreno para nuevas construcciones." },
+      },
+      {
+        x: 78, y: 55,
+        en: { label: "Adjacent building", note: "Compare the parcel map with the leases. Which owner would need to approve changes to the drive between the buildings?" },
+        es: { label: "Edificio contiguo", note: "Compararía el plano catastral con los contratos. ¿Qué propietario tendría que aprobar los cambios en la vía entre los edificios?" },
+      },
+    ],
     earthView: "https://earth.google.com/web/@44.74458,-93.28769,308a,340d,35y,180h,62t,0r",
     takeaway: "Start with the income the mall earns today. Future value depends on which parcels an owner controls and when work can begin.",
     context: "WYN Group and its partners acquired the main mall and much of its parking in 2023. Several anchor properties had separate owners. The city’s plan covers a broader stretch of County Road 42 and envisions a mix of housing, retail, and public space.",
@@ -27,6 +47,7 @@ const studies = [
     es: {
       audience: "Propietarios e inversionistas",
       imageAlt: "Vista aérea de la torre del acceso norte de Burnsville Center y del estacionamiento que lleva a la entrada 4",
+      imageCaption: "Abril de 2025",
       takeaway: "Partiría de los ingresos actuales del centro comercial. Su valor futuro depende de qué parcelas controla el propietario y de cuándo puede empezar la obra.",
       context: "En 2023, WYN Group y sus socios adquirieron el edificio principal del centro comercial y gran parte del estacionamiento. Varias tiendas ancla pertenecían a otros propietarios. El plan municipal abarca un tramo más amplio de County Road 42 y contempla viviendas, comercios y espacios públicos.",
       approach: "Primero estimaría los ingresos del centro con los contratos de alquiler vigentes. Después identificaría las parcelas que controla el propietario y calcularía cómo afectaría al flujo de efectivo un retraso de un año en una fase de la obra.",
@@ -46,6 +67,24 @@ const studies = [
     city: "Eden Prairie, MN",
     image: "/images/asia-mall-front-aerial.webp",
     imageAlt: "Asia Mall’s east entrance and the parking rows that lead to it, seen from above",
+    imageCaption: "2023",
+    landmarks: [
+      {
+        x: 46, y: 47,
+        en: { label: "East entrance", note: "Start at the doors and follow the path to a proposed food counter. Where would someone first see the menu?" },
+        es: { label: "Entrada este", note: "Recorrería el trayecto desde la puerta hasta el futuro mostrador. ¿Desde qué punto se vería el menú por primera vez?" },
+      },
+      {
+        x: 27, y: 78,
+        en: { label: "Parking rows", note: "Compare the walk from a close spot with the walk from the last open space at the dinner rush." },
+        es: { label: "Estacionamiento", note: "Compararía el trayecto desde un lugar cercano con el que haría desde el último espacio libre a la hora de cenar." },
+      },
+      {
+        x: 77, y: 55,
+        en: { label: "Drive aisle", note: "On a busy day, where do pedestrians cross the flow of cars? I’d watch for delays near the entrance." },
+        es: { label: "Vía de acceso", note: "¿Por dónde cruzan los peatones cuando hay mucho tráfico? Observaría si se producen demoras cerca de la entrada." },
+      },
+    ],
     earthView: "https://earth.google.com/web/@44.86286,-93.43259,270a,215d,35y,270h,62t,0r",
     takeaway: "A grocery anchor brings shoppers inside. For a restaurant, the more useful count is how many pass its counter at mealtimes.",
     context: "Investors converted the former Gander Mountain on Technology Drive into a destination for Asian groceries and dining. Marshall Nguyen was the project’s lead leasing agent at the time of its opening.",
@@ -84,6 +123,23 @@ const studies = [
     image: "/images/asia-village-front-aerial.webp",
     imageAlt: "The Northtown Mall building that became Asia Village, with its front parking lot in the foreground",
     imageCaption: "Before opening · April 2025",
+    landmarks: [
+      {
+        x: 45, y: 42,
+        en: { label: "Former anchor store", note: "I’d compare grocery visits downstairs with the number of shoppers who continue upstairs for a meal." },
+        es: { label: "Antigua tienda ancla", note: "Compararía las visitas al supermercado con la cantidad de clientes que suben a comer al segundo piso." },
+      },
+      {
+        x: 64, y: 77,
+        en: { label: "Front parking lot", note: "Before walking in, check whether a first-time visitor can tell there is a restaurant upstairs." },
+        es: { label: "Estacionamiento frontal", note: "Antes de entrar, comprobaría si alguien que viene por primera vez puede identificar el restaurante del segundo piso." },
+      },
+      {
+        x: 17, y: 33,
+        en: { label: "Side approach", note: "Compare this approach with the view from the front lot. Where would a sign help people find the dining room?" },
+        es: { label: "Acceso lateral", note: "Compararía esta vista con la del estacionamiento frontal. ¿Dónde ayudaría un letrero a encontrar el comedor?" },
+      },
+    ],
     earthView: "https://earth.google.com/web/@45.128090,-93.260068,277a,270d,35y,210h,62t,0r",
     takeaway: "How much of the grocery traffic reaches the dining room upstairs? I’d want to know before pricing a second-floor lease.",
     context: "Asia Village is open in the former Becker Furniture Outlet at Northtown Mall in Blaine. Its directory places 8 Mart on the first floor and Spice & Smoke BBQ & Hot Pot on the second.",
@@ -117,6 +173,63 @@ const studies = [
   },
 ];
 
+function StudyMap({ study, lang }: { study: (typeof studies)[number]; lang: Language }) {
+  const es = lang === "es";
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [selected, setSelected] = useState(0);
+  const title = (es ? "Mapa de " : "Site map for ") + study.title;
+  const mapLabel = es ? "Mapa del sitio" : "Site map";
+  return (
+    <>
+      <button type="button" className="study-map-open" aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+          <path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15" />
+        </svg>
+        {mapLabel}<span className="sr-only">{es ? " de " : " for "}{study.title}</span>
+      </button>
+      <dialog ref={dialog} className="study-map" aria-label={title} onClick={event => {
+        if (event.target === dialog.current) dialog.current.close();
+      }}>
+        <div className="study-map-top">
+          <div>
+            <strong>{study.title}</strong>
+            <p>{study.city} · {study.imageCaption}</p>
+          </div>
+          <button type="button" aria-label={es ? "Cerrar mapa" : "Close map"} onClick={() => dialog.current?.close()}>×</button>
+        </div>
+        <div className="study-map-layout">
+          <div className="study-aerial" role="group" aria-label={title}>
+            <img src={study.image} alt={study.imageAlt} loading="lazy" />
+            {study.landmarks.map((point, index) => (
+              <button type="button" className="study-pin" key={point.en.label}
+                style={{ left: point.x + "%", top: point.y + "%" }}
+                aria-pressed={selected === index} aria-label={point[lang].label}
+                onClick={() => setSelected(index)}>
+                <span>{index + 1}</span>
+              </button>
+            ))}
+          </div>
+          <div className="study-map-notes">
+            <div role="group" aria-label={es ? "Puntos de interés" : "Points of interest"}>
+              {study.landmarks.map((point, index) => (
+                <button key={point.en.label} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)}>
+                  <span aria-hidden="true">{index + 1}</span>{point[lang].label}
+                </button>
+              ))}
+            </div>
+            <p aria-live="polite">{study.landmarks[selected][lang].note}</p>
+            {study.id === "asia-mall" &&
+              <a href="#asia-mall-walkthrough" onClick={() => dialog.current?.close()}>
+                {es ? "Seguir el recorrido en 3D" : "Follow the route in 3D"} <span className="arrow down" aria-hidden="true" />
+              </a>}
+          </div>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 export default function PropertyStudies({ lang = "en" }: { lang?: Language }) {
   const spanish = lang === "es";
   const localizedStudies = spanish ? studies.map((study) => ({ ...study, ...study.es })) : studies;
@@ -131,7 +244,7 @@ export default function PropertyStudies({ lang = "en" }: { lang?: Language }) {
             </div>
             <figure className="study-image">
               <img src={study.image} alt={study.imageAlt} loading="lazy" />
-              {study.imageCaption && <figcaption>{study.imageCaption}</figcaption>}
+              <figcaption>{study.imageCaption}</figcaption>
               {study.id === "asia-mall" &&
                 <a className="study-walkthrough-link" href="#asia-mall-walkthrough">
                   {spanish ? "Recorrer el acceso en 3D" : "Explore site access in 3D"}
@@ -140,10 +253,13 @@ export default function PropertyStudies({ lang = "en" }: { lang?: Language }) {
             </figure>
           </div>
           <div className="study-body">
-            <a className="study-earth-link" href={study.earthView}>
-              {spanish ? "Ver en Google Earth" : "View in Google Earth"}<span className="sr-only">, {study.title}</span>
-              <span className="arrow northeast" aria-hidden="true" />
-            </a>
+            <div className="study-map-links">
+              <StudyMap study={study} lang={lang} />
+              <a className="study-earth-link" href={study.earthView}>
+                {spanish ? "Ver en Google Earth" : "View in Google Earth"}<span className="sr-only">, {study.title}</span>
+                <span className="arrow northeast" aria-hidden="true" />
+              </a>
+            </div>
             <p className="study-takeaway">{study.takeaway}</p>
             <details className="study-details">
               <summary><span className="study-read">{spanish ? "Leer el estudio" : "Read property study"}</span><span className="study-close">{spanish ? "Cerrar el estudio" : "Close property study"}</span><span className="sr-only">{spanish ? " de " : " for "}{study.title}</span></summary>

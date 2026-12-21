@@ -109,14 +109,13 @@ export default function PrimaryNavigation({ currentPath, lang }: { currentPath: 
         onFocus={event => highlightLink(event.currentTarget, event.target)}
         onBlur={event => highlightLink(event.currentTarget, event.relatedTarget)}
       >
-        {sections.map(({ href, ...labels }, i) => (
+        {sections.map(({ href, ...labels }) => (
           <a
             key={href}
             href={href.startsWith("#") ? (currentPath === "/" ? href : pageHref("/", lang) + href) : pageHref(href, lang)}
             aria-current={href === currentPath ? "page" : section === href ? "location" : undefined}
             onClick={followLink}
           >
-            <span className="nav-number" data-index={String(i + 1).padStart(2, "0")} aria-hidden="true" />
             {labels[lang]}
             <span className="arrow northeast" aria-hidden="true" />
           </a>
@@ -130,8 +129,7 @@ export default function PrimaryNavigation({ currentPath, lang }: { currentPath: 
         } />
       </div>
       <a className="header-contact" href={currentPath === "/" ? "#contact" : pageHref("/", lang) + "#contact"} onClick={followLink}>
-        <span className="contact-label-full">{lang === "es" ? "Hablemos de tu propiedad" : "Discuss a property"}</span>
-        <span className="contact-label-short">{lang === "es" ? "Contacto" : "Contact"}</span>
+        {lang === "es" ? "Contacto" : "Contact"}
         <span className="arrow northeast" aria-hidden="true" />
       </a>
     </nav>
