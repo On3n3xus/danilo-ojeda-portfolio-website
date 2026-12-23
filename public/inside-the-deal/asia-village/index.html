@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080a0d">
+  <link rel="canonical" href="https://daniloojeda.com/inside-the-deal/asia-village/index.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Inside the Deal | Asia Village">
+  <meta property="og:description" content="Open up Asia Village in 3D and follow the walk from 8 Mart to upstairs dining.">
+  <meta property="og:image" content="https://daniloojeda.com/inside-the-deal/asia-village/frames/054.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="Walk through a 3D study of Asia Village in Blaine with Danilo Ojeda. See how the path from groceries to dining shapes a leasing decision.">
+  <title>Asia Village | Inside the Deal with Danilo Ojeda</title>
+  <link rel="preload" as="image" href="./frames/000.webp">
+  <link rel="stylesheet" href="./study.css">
+  <script src="./study.js" defer></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="notes" viewBox="0 0 24 24"><path d="M4 3h12l4 4v14H4zM15 3v5h5M8 12h8m-8 4h6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3l15 9-15 9z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 4v16m8-16v16" stroke-width="4"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M19 10c0 4-7 11-7 11S5 14 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  </svg>
+  <main class="experience" id="story">
+    <div class="stage" id="stage" data-step="0">
+      <header>
+        <div class="identity">
+          <a class="home" href="/#asia-village"><img src="./identity/danilo-ojeda-on-dark.svg" alt="Danilo Ojeda" width="272" height="60"></a>
+          <a href="https://www.wyngroup.com/" class="wyn"><img src="./identity/wyn-lockup.svg" alt="WYN Group" width="485" height="127"></a>
+        </div>
+        <p class="series" data-en="Inside the Deal" data-es="Dentro del negocio">Inside the Deal</p>
+        <div class="tools">
+          <button id="language" lang="es" aria-label="Ver en español">ES</button>
+          <button id="source" aria-haspopup="dialog"><svg><use href="#notes"/></svg><span data-en="Study notes" data-es="Notas">Study notes</span></button>
+        </div>
+      </header>
+      <div class="middle">
+        <div id="scene">
+          <figure id="render">
+            <img id="picture" width="2080" height="1664" src="./frames/000.webp" draggable="false" alt="Illustrative render of the curved Asia Village entrance in Blaine, Minnesota.">
+            <div id="pins" hidden>
+              <button class="pin dining" data-stop="3" data-en="Dining" data-es="Restaurante"></button>
+              <button class="pin grocery" data-stop="2">8 Mart</button>
+            </div>
+          </figure>
+          <div class="caption">
+            <button id="enlarge" aria-haspopup="dialog"><svg><use href="#expand"/></svg><span data-en="Inspect model" data-es="Ampliar modelo">Inspect model</span></button>
+          </div>
+        </div>
+        <section id="editorial" aria-labelledby="title">
+          <div class="label"><span id="series-mobile"></span><svg><use href="#pin"/></svg><span id="where">Blaine, Minnesota</span></div>
+          <div aria-live="polite" aria-atomic="true">
+            <h1 id="title">Asia Village</h1>
+            <p id="copy">A grocery store draws people in. How many go upstairs for dinner?</p>
+          </div>
+          <button class="primary" id="advance"><span>Open the building</span><svg><use href="#next"/></svg></button>
+          <form id="math" hidden>
+            <div class="fields">
+              <label><span data-en="Monthly cost of the space" data-es="Costo mensual del local"></span><output for="cost"></output>
+                <input id="cost" type="range" min="1500" max="18000" step="100" value="6000"></label>
+              <label><span data-en="Margin per order" data-es="Margen por pedido"></span><output for="margin"></output>
+                <input id="margin" type="range" min="3" max="35" step="1" value="10"></label>
+              <label><span data-en="Days open per month" data-es="Días abiertos al mes"></span><output for="days"></output>
+                <input id="days" type="range" min="12" max="31" value="30"></label>
+            </div>
+            <div class="total" aria-live="polite"><strong id="result">20</strong> <span data-en="orders a day to cover the space alone" data-es="pedidos diarios solo para cubrir el local"></span></div>
+            <a class="inquiry" href="/#tenant-contact"><span data-en="Discuss a space with Danilo" data-es="Consultar con Danilo"></span><svg><use href="#next"/></svg></a>
+          </form>
+          <noscript>Enable JavaScript for the walkthrough. <a href="https://daniloojeda.com/#asia-village">Read the property study</a>.</noscript>
+        </section>
+      </div>
+      <footer>
+        <div class="rail">
+          <button id="tour"><svg><use href="#play"/></svg><span>Play tour</span></button>
+          <span class="hint"><svg><use href="#next"/></svg><span data-en="Scroll to explore" data-es="Desliza para explorar">Scroll to explore</span></span>
+          <span class="disclosure" data-en="Illustrative 3D reconstruction" data-es="Reconstrucción 3D ilustrativa">Illustrative 3D reconstruction</span>
+        </div>
+        <nav aria-label="Tour chapters">
+          <div id="progress" style="--distance:0%">
+            <div class="track"></div>
+            <input type="range" min="0" max="180" value="0" id="scrub" aria-label="Explore the building">
+          </div>
+          <div id="chapters">
+            <button data-stop="0"><small>01</small><span>Entrance</span></button>
+            <button data-stop="1"><small>02</small><span>Cutaway</span></button>
+            <button data-stop="2"><small>03</small><span>Market</span></button>
+            <button data-stop="3"><small>04</small><span>Dining</span></button>
+            <button data-stop="4"><small>05</small><span>Lease math</span></button>
+          </div>
+        </nav>
+      </footer>
+    </div>
+  </main>
+  <dialog id="sources" aria-labelledby="notes-title">
+    <button class="close" autofocus><svg><use href="#close"/></svg></button>
+    <h2 id="notes-title" data-en="Study notes" data-es="Notas del estudio"></h2>
+    <p class="address">Asia Village · 301 Northtown Drive NE<br>Blaine, Minnesota</p>
+    <section lang="en">
+      <h3>What’s documented</h3>
+      <p>The City of Blaine describes the conversion of a 130,000-square-foot former furniture store at Northtown Mall. The property directory places 8 Mart on the first floor and Spice &amp; Smoke BBQ &amp; Hot Pot on the second.</p>
+      <h3>What the model shows</h3>
+      <p>I’ve isolated the building from the mall to show the route between floors. The entrance and interior use public imagery as reference. Distances, suite boundaries, furniture and roof equipment are illustrative. This is not a leasing plan or an offer of available space.</p>
+      <h3>How to read the example</h3>
+      <p>Divide monthly occupancy cost by the amount each order contributes after variable costs, then by days open. Round up to the next whole order. The result excludes other fixed costs. All inputs are examples. No tenant rent, sales or traffic figures are disclosed.</p>
+    </section>
+    <section lang="es" hidden>
+      <h3>Datos publicados</h3>
+      <p>La ciudad de Blaine describe la transformación de una antigua mueblería de 130,000 pies cuadrados en Northtown Mall. El directorio ubica a 8 Mart en el primer piso y a Spice &amp; Smoke BBQ &amp; Hot Pot en el segundo.</p>
+      <h3>El modelo</h3>
+      <p>Separé el edificio del centro comercial para mostrar el recorrido entre pisos. La entrada y el interior se basan en imágenes públicas. Las distancias, los límites de los locales, los muebles y los equipos del techo son ilustrativos. No es un plano de alquiler ni una oferta de espacio.</p>
+      <h3>Cómo interpretar el ejemplo</h3>
+      <p>Divide el costo mensual del local entre el margen por pedido después de los costos variables y luego entre los días abiertos. Redondea hacia arriba. El cálculo excluye otros costos fijos. Las cifras son ejemplos. No se publican alquileres, ventas ni cifras de tráfico de los negocios.</p>
+    </section>
+    <div class="citations">
+      <a href="https://www.blainemn.gov/3993/Asia-Village" data-en="City of Blaine" data-es="Ciudad de Blaine"></a>
+      <a href="https://www.asiavillagemn.com/" data-en="Property directory" data-es="Directorio"></a>
+      <a href="https://www.spicesmokemn.com/">Spice &amp; Smoke</a>
+      <a href="https://www.cbsnews.com/minnesota/news/asia-village-blaine-opens/" data-en="Entrance reference" data-es="Vista exterior"></a>
+    </div>
+  </dialog>
+  <dialog id="viewer" aria-labelledby="view-title">
+    <div class="viewer-row"><h2 id="view-title"></h2><button class="close" autofocus><svg><use href="#close"/></svg></button></div>
+    <div class="detail"><img alt="" width="2080" height="1664"></div>
+    <div class="viewer-row viewer-tools">
+      <button id="prev"><svg><use href="#next"/></svg></button>
+      <button id="magnify">2×</button>
+      <button id="forward"><svg><use href="#next"/></svg></button>
+    </div>
+  </dialog>
+</body>
+</html>

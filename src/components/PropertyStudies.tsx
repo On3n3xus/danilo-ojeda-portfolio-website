@@ -250,6 +250,11 @@ export default function PropertyStudies({ lang = "en" }: { lang?: Language }) {
                   {spanish ? "Recorrer el acceso en 3D" : "Explore site access in 3D"}
                   <span aria-hidden="true">↓</span>
                 </a>}
+              {study.id === "asia-village" &&
+                <a className="study-walkthrough-link" href={spanish ? "/inside-the-deal/asia-village/index.html?lang=es" : "/inside-the-deal/asia-village/index.html"}>
+                  {spanish ? "Ver Asia Village en 3D" : "Inside the Deal in 3D"}
+                  <span aria-hidden="true">→</span>
+                </a>}
             </figure>
           </div>
           <div className="study-body">
